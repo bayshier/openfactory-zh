@@ -428,7 +428,7 @@ test('a step that is stopped on the screen leaves its task to the person, and th
     await screen.key('\x14');
     await screen.until(/hang here/);
     await screen.key('x');
-    await screen.until(/x again stops hang here/);
+    await screen.until(/再按一次就停下 hang here/);
     await wait(450);
     await screen.key('x');
     await until(() => task().state === 'needs you');

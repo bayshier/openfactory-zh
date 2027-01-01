@@ -62,10 +62,10 @@ const said = (text) => ({ items: [{ kind: 'text', text }] });
 
 test('a chat needs the person only where its answer ends with a question, asks to do something, or broke off', () => {
   const wants = (more) => wantsYou(chat('a', more));
-  assert.match(wants(said('Two ways.\n**Red or blue?**')), /It asks: \*\*Red or blue\?\*\*/);
+  assert.match(wants(said('Two ways.\n**Red or blue?**')), /它问：\*\*Red or blue\?\*\*/);
   assert.equal(wants(said('See https://example.com/?a=1 for more.')), null);
   assert.match(wants({ wants: [{ what: 'npm test' }] }), /npm test/);
-  assert.match(wants({ done: false, error: 'No room left' }), /broke off: No room left/);
+  assert.match(wants({ done: false, error: 'No room left' }), /它中断了：No room left/);
   for (const more of [running, { done: false, stopped: true, error: 'You stopped it' }, said('Done.')]) assert.equal(wants(more), null);
 });
 
@@ -81,7 +81,7 @@ test('one list holds every agent once, and one that says nothing before its end 
     chats: [chat('w', { ...running, sign: now - 1000, last: 'npm test' }), chat('q', { ...running, sign: now - 8 * MIN, last: 'npm test' }), chat('n', said('Which one?')), chat('d', said('Done.')), chat('old', { ...said('Which one?'), began: at(3000), sign: now - 3000 * MIN })] };
   const list = doing(state);
   assert.deepEqual(list.map((e) => [e.id, e.kind]), [['chat:n', 'needs'], ['task:asks', 'needs'], ['chat:q', 'quiet'], ['task:loud', 'quiet'], ['task:mute', 'work'], ['chat:w', 'work'], ['tab:s1', 'work'], ['chat:d', 'done']]);
-  assert.deepEqual([list[3].last, list[3].min, list[4].last], ['npm run build', 7, 'Says what it did only when it is done']);
+  assert.deepEqual([list[3].last, list[3].min, list[4].last], ['npm run build', 7, '它只在做完时才说出它做了什么']);
   assert.equal(doing({ ...state, set: { quiet: 0 } }).filter((e) => e.kind === 'quiet').length, 0);
   // Enter leads to the chat, and to the task itself.
   const page = settle({ ...state, view: 'doing', at: 0, line: 0 }, true);
@@ -89,18 +89,18 @@ test('one list holds every agent once, and one that says nothing before its end 
   assert.equal(lines[2].chat, 'q');
   const there = settle({ ...state, line: 0, ...lines[3].go }, true);
   assert.equal(there.open.title, 'Task loud');
-  assert.match(frame(there, { width: 132, height: 50 }).map(plain).join('\n'), /! No activity for 7 min\. Last: npm run build[^]*s\W+Stop it/);
+  assert.match(frame(there, { width: 132, height: 50 }).map(plain).join('\n'), /! 7 分钟没有动静。最后一步：npm run build[^]*s\W+Stop it/);
   try {
     for (const depth of [0, 24]) { setDepth(depth); for (const [width, height] of [[60, 14], [80, 24], [132, 38]]) for (const more of [{ view: 'doing' }, { view: 'home', writing: true, wish: {} }, { view: 'chat', chat: 'q', draft: '' }, { view: 'settings' }]) {
       const out = frame({ ...page, line: 0, ...more }, { width, height });
       assert.equal(out.length, height);
       for (const l of out) assert.ok(size(l) <= width);
       const text = out.map(plain).join('\n');
-      assert.match(text, more.view === 'chat' ? /● 1 quiet +● 2 for you/ : /● 2 quiet +● 2 for you/); // the chat on the screen is not counted beside itself
-      if (more.view === 'chat') assert.match(text, /No activity for 8 min\. Last: npm test/);
-      if (more.view === 'doing' && height > 20) assert.match(text, /Needs you, 2[^]*Which one\?[^]*Gone quiet, 2[^]*No activity for 8 min\. Last: npm test/);
-      if (more.view === 'home' && height > 20) assert.match(text, /Who is doing what[^]*needs you/);
-      if (width === 132 && more.view !== 'chat') assert.match(text, /Chat q +quiet/);
+      assert.match(text, more.view === 'chat' ? /● 1 个安静 +● 2 个等你/ : /● 2 个安静 +● 2 个等你/); // the chat on the screen is not counted beside itself
+      if (more.view === 'chat') assert.match(text, /8 分钟没有动静。最后一步：npm test/);
+      if (more.view === 'doing' && height > 20) assert.match(text, /等你处理, 2[^]*Which one\?[^]*安静下来了, 2[^]*8 分钟没有动静。最后一步：npm test/);
+      if (more.view === 'home' && height > 20) assert.match(text, /谁在做什么[^]*等你处理/);
+      if (width === 132 && more.view !== 'chat') assert.match(text, /Chat q +安静/);
     } }
   } finally { setDepth(0); }
   fs.rmSync(dir, { recursive: true });
@@ -176,24 +176,24 @@ test('a quiet agent is said once, is looked at from the list, and another accoun
   await s.until(/npm test/);
   const [{ id }] = chats();
   const two = start({ view: 'accounts' });
-  await two.until(/● 1 at work/);
+  await two.until(/● 1 个在工作中/);
   await s.key('\x14');
-  await s.until(/At work, 1[^]*hang on[^]*npm test/);
+  await s.until(/在工作中, 1[^]*hang on[^]*npm test/);
   assert.equal(bells(s) + bells(two), 0);
   age(id, 6);
-  await s.until(/Gone quiet, 1[^]*No activity for 6 min\. Last: npm test/);
-  await two.until(/● 1 quiet/);
+  await s.until(/安静下来了, 1[^]*6 分钟没有动静。最后一步：npm test/);
+  await two.until(/● 1 个安静/);
   await waitFor(() => bells(s) + bells(two), 'a bell');
   await new Promise((r) => setTimeout(r, 900)); // no second one
   assert.equal(bells(s) + bells(two), 1);
   await s.key('g');
-  await s.until(/Who goes on with this\?[^]*▸ ⬡ ChatGPT · its usual model · in its sandbox, can't ask[^]*Go on with this[^]*It still runs/);
+  await s.until(/谁接着做这个？[^]*▸ ⬡ ChatGPT · 它惯用的模型 · in its sandbox, can't ask[^]*Go on with this[^]*它还在运行/);
   await s.key(ENTER);
-  await s.until(/Enter again stops the answer/);
+  await s.until(/再按一次 Enter 会停下仍在运行的回答/);
   assert.equal(chatOf(id).running, true);
   await new Promise((r) => setTimeout(r, 300));
   await s.key(ENTER);
-  await s.until(/from here on with codex[^]*Done\./);
+  await s.until(/从这里起换 codex[^]*Done\./);
   const c = chatOf(id);
   assert.deepEqual(c.turns.map((t) => [t.account, t.stopped]), [['claude-code', true], ['codex', false]]);
   assert.equal(calls().length, 2);
@@ -205,17 +205,17 @@ test('Esc hands nothing over, x twice in the list stops, and what was written go
   await s.type('hang on'); await s.key(ENTER);
   await s.until(/npm test/);
   const [{ id }] = chats();
-  await s.key('\x07'); await s.until(/It still runs/); await s.key(ENTER); await s.until(/Enter again stops/);
+  await s.key('\x07'); await s.until(/它还在运行/); await s.key(ENTER); await s.until(/再按一次 Enter 会停下/);
   await s.key(ESC); await s.key(ESC);
-  await s.until(/^(?![^]*Who goes on)/);
+  await s.until(/^(?![^]*谁接着做这个)/);
   assert.equal(chatOf(id).running, true);
-  await s.key('\x14'); await s.until(/At work, 1/);
-  await s.key('x'); await s.until(/x again stops hang on/);
+  await s.key('\x14'); await s.until(/在工作中, 1/);
+  await s.key('x'); await s.until(/再按一次就停下 hang on/);
   await new Promise((r) => setTimeout(r, 400)); await s.key('x');
-  await s.until(/Finished lately, 1[^]*You stopped it/);
-  await s.key(ENTER); await s.until(/! You stopped it/);
+  await s.until(/最近完成, 1[^]*你停下了它/);
+  await s.key(ENTER); await s.until(/! 你停下了它/);
   await s.type('only the tests'); await s.key('\x07');
-  await s.until(/and then:[^]*only the tests/);
+  await s.until(/然后是：[^]*only the tests/);
   await new Promise((r) => setTimeout(r, 200)); await s.key(ENTER);
   await s.until(/Done\./);
   assert.match(calls()[1].told, /The person says now:\n\nonly the tests$/);
@@ -224,16 +224,16 @@ test('Esc hands nothing over, x twice in the list stops, and what was written go
 }));
 
 test('the terminal calls for a question on another page, for an end only when that is wanted, and never when it is off', posix, () => open({ claude: 'in' }, { fresh: false }, async (s, { over }) => {
-  const go = async (words, rung) => { await s.key('\x14'); await s.until(/Every agent, in your chats/); await s.key('t'); await s.until(/What do you want to do/); await s.type(words); await s.key(ENTER); await s.until(/answers|at work/); await s.key('\x14'); await s.until(/At work, 1/); over(words); await s.until(/nobody at work/); await waitFor(() => bells(s) >= rung, `bell ${rung}`); await new Promise((r) => setTimeout(r, 300)); assert.equal(bells(s), rung); };
+  const go = async (words, rung) => { await s.key('\x14'); await s.until(/你的对话和工厂里的每一个 agent/); await s.key('t'); await s.until(/你想做什么？/); await s.type(words); await s.key(ENTER); await s.until(/正在回答|在工作中/); await s.key('\x14'); await s.until(/在工作中, 1/); over(words); await s.until(/现在没有人在工作/); await waitFor(() => bells(s) >= rung, `bell ${rung}`); await new Promise((r) => setTimeout(r, 300)); assert.equal(bells(s), rung); };
   await s.until(/✻ Claude/);
   await go('slow ask me', 1);
   await go('slow one', 1);
-  await s.key(','); await s.until(/when an agent needs you/);
+  await s.key(','); await s.until(/当某个 agent 需要你，或者安静下来时/);
   for (let i = 0; i < 6; i++) await s.key('\x1b[B');
-  await s.key(ENTER); await s.until(/then, and when one has finished/);
+  await s.key(ENTER); await s.until(/那时，以及某个 agent 做完时/);
   await go('slow two', 2);
-  await s.key(','); await s.until(/then, and when/); for (let i = 0; i < 6; i++) await s.key('\x1b[B');
-  await s.key(ENTER); await s.until(/calls you +never/);
+  await s.key(','); await s.until(/那时，以及/); for (let i = 0; i < 6; i++) await s.key('\x1b[B');
+  await s.key(ENTER); await s.until(/这个终端什么时候叫你 +从不/);
   await go('slow ask me again', 2);
 }));
 
@@ -275,24 +275,24 @@ test('while the old answer is stopped nothing is queued, and the next one starts
   await s.until(/✻ Claude[^]*⬡ ChatGPT/);
   await s.type('hang helper'); await s.key(ENTER); await s.until(/npm test/);
   const [{ id }] = chats();
-  await s.type('for later'); await s.key(ENTER); await s.until(/Waiting, sent when it is done/);
+  await s.type('for later'); await s.key(ENTER); await s.until(/在等待，等它做完就发送/);
   await s.type('only the tests'); await s.key('\x07');
-  await s.until(/only the tests[^]*1 message waits here\. It stays until you send it[^]*It still runs/);
-  await s.key(ENTER); await s.until(/Enter again stops/); await new Promise((r) => setTimeout(r, 300)); await s.key(ENTER);
-  await s.until(/It is being stopped[^]*What you write now waits/);
+  await s.until(/only the tests[^]*有 1 条消息在这里等着[^]*它还在运行/);
+  await s.key(ENTER); await s.until(/再按一次 Enter 会停下/); await new Promise((r) => setTimeout(r, 300)); await s.key(ENTER);
+  await s.until(/它正在被停下[^]*你现在写下的会排队等它/);
   await s.key(ENTER); await s.type('more'); await s.key(ENTER);
-  await s.until(/handed over in a moment/);
+  await s.until(/马上就会交接出去/);
   assert.deepEqual(chatOf(id).waits.map((w) => w.text), ['for later']);
-  await s.until(/from here on with codex[^]*Done\./);
+  await s.until(/从这里起换 codex[^]*Done\./);
   const last = Number(fs.readFileSync(path.join(top, 'beat'), 'utf8'));
   assert.ok(last < calls()[1].at);
   assert.match(calls()[1].told, /The person says now:\n\nonly the tests$/);
   await s.until(/❯ more▏/);
   await new Promise((r) => setTimeout(r, 1200));
   assert.equal(calls().length, 2);
-  assert.match(holds(chatOf(id)), /waited before/);
+  assert.match(holds(chatOf(id)), /交接之前/);
   for (let i = 0; i < 4; i += 1) await s.key('\x7f');
-  await s.until(/Not sent, because it waited before you handed this over[^]*for later/);
+  await s.until(/没有发送，因为在你交接之前，它就已经在这里等了[^]*for later/);
   await s.key(ENTER);
   await waitFor(() => calls().length >= 3, 'the third call');
   assert.match(calls()[2].told, /for later$/);
@@ -300,25 +300,25 @@ test('while the old answer is stopped nothing is queued, and the next one starts
 
 test('an answer that ends well by itself is not handed over, and words come back when it is called off', posix, () => open({ claude: 'in', codex: 'in' }, { fresh: false }, async (s, { calls, over }) => {
   await s.until(/✻ Claude[^]*⬡ ChatGPT/);
-  await s.type('slow one'); await s.key(ENTER); await s.until(/at work/);
-  await s.type('and this'); await s.key('\x07'); await s.until(/It still runs/);
+  await s.type('slow one'); await s.key(ENTER); await s.until(/在工作中/);
+  await s.type('and this'); await s.key('\x07'); await s.until(/它还在运行/);
   over('slow one');
   const [{ id }] = chats();
   await waitFor(() => !chatOf(id).running, 'the end of the answer');
   await s.key(ENTER);
-  await s.until(/It finished by itself meanwhile, so nothing was handed over/);
+  await s.until(/这期间它已经自己结束了，所以没有交接/);
   await s.until(/❯ and this▏/);
   assert.equal(calls().length, 1);
   // Something else gets into the chat while the old answer is stopped.
   for (let i = 0; i < 8; i += 1) await s.key('\x7f');
   await s.type('hang helper'); await s.key(ENTER); await s.until(/npm test/);
-  await s.type('and that'); await s.key('\x14'); await s.until(/At work, 1/);
-  await s.key('g'); await s.until(/and then:[^]*and that/);
-  await s.key(ENTER); await s.until(/Enter again stops/); await new Promise((r) => setTimeout(r, 300)); await s.key(ENTER);
-  await s.until(/It is being stopped/);
+  await s.type('and that'); await s.key('\x14'); await s.until(/在工作中, 1/);
+  await s.key('g'); await s.until(/然后是：[^]*and that/);
+  await s.key(ENTER); await s.until(/再按一次 Enter 会停下/); await new Promise((r) => setTimeout(r, 300)); await s.key(ENTER);
+  await s.until(/它正在被停下/);
   assert.doesNotMatch(s.text(), /❯ and that/);
   write(path.join(process.env.OPENFACTORY_HOME, 'chats', id, '3.json'), JSON.stringify({ text: 'x', account: 'codex', agent: 'codex', began: at(0) }));
-  await s.until(/Something else was sent in this chat meanwhile/);
+  await s.until(/这期间这个对话里发送了别的东西/);
   await s.until(/❯ and that▏/);
   assert.equal(calls().length, 2);
 }));
@@ -398,58 +398,58 @@ test('what a stopped answer left holds every message back for 15 seconds, then n
 
 test('the screen says once that something may still run, when the next message goes', posix, () => open({ claude: 'in' }, { fresh: false }, async (s, { calls, top }) => {
   await s.until(/✻ Claude/);
-  await s.type('slow'); await s.key(ENTER); await s.until(/at work/);
+  await s.type('slow'); await s.key(ENTER); await s.until(/在工作中/);
   await waitFor(() => calls().length === 1, 'the first call'); // stopped before that, it is never written down
   const [{ id }] = chats(); const dir = path.join(process.env.OPENFACTORY_HOME, 'chats', id);
-  await s.key('\x18'); await s.until(/! You stopped it/);
+  await s.key('\x18'); await s.until(/! 你停下了它/);
   const leader = spawn('/bin/sh', ['-c', 'sleep 600 & exit 0'], { detached: true, stdio: 'ignore', cwd: top });
   await new Promise((r) => leader.on('exit', r));
   try {
     write(path.join(dir, '1.pid'), String(leader.pid)); write(path.join(dir, '1.stop'), '');
     await s.type('go on'); await s.key(ENTER);
-    await s.until(/just being ended[^]*❯ go on▏/);
+    await s.until(/正在结束[^]*❯ go on▏/);
     const t = Date.now() / 1000 - 16; fs.utimesSync(path.join(dir, '1.stop'), t, t);
     await new Promise((r) => setTimeout(r, 200)); await s.key(ENTER);
-    await s.until(/Something the last answer started may still run/); await s.until(/Done\./);
+    await s.until(/上一个回答启动的某个东西可能还在运行/); await s.until(/Done\./);
     assert.equal(calls().length, 2);
     await s.type('once more'); await s.key(ENTER);
     await s.until(/once more[^]*Done\./);
-    assert.doesNotMatch(s.text(), /may still run/);
+    assert.doesNotMatch(s.text(), /可能还在运行/);
   } finally { process.kill(-leader.pid, 'SIGKILL'); }
 }));
 
 test('one handover goes on at a time, from the list and from a chat', posix, () => open({ claude: 'in', codex: 'in' }, { fresh: false }, async (s, { calls, top }) => {
   await s.until(/✻ Claude[^]*⬡ ChatGPT/);
   await s.type('first'); await s.key(ENTER); await s.until(/Done\./);
-  await s.key('\x14'); await s.until(/Finished lately, 1/); await s.key('t'); await s.until(/What do you want to do/);
+  await s.key('\x14'); await s.until(/最近完成, 1/); await s.key('t'); await s.until(/你想做什么？/);
   await s.type('hang helper'); await s.key(ENTER); await s.until(/npm test/);
   // Something it started stays for as long as this test looks. It is there before the stop begins, which may be over quickly.
   const left = spawn('/bin/sh', ['-c', 'sleep 600 & exit 0'], { detached: true, stdio: 'ignore', cwd: top }); await new Promise((r) => left.on('exit', r));
-  await s.key('\x07'); await s.until(/It still runs/); await s.key(ENTER); await s.until(/Enter again stops/); await new Promise((r) => setTimeout(r, 300)); await s.key(ENTER);
-  await s.until(/wait a hand over is still under way/);
+  await s.key('\x07'); await s.until(/它还在运行/); await s.key(ENTER); await s.until(/再按一次 Enter 会停下/); await new Promise((r) => setTimeout(r, 300)); await s.key(ENTER);
+  await s.until(/一次交接仍在进行中/);
   // Put in place whole: the product never replaces this file, so it may look at any moment.
   const its = path.join(process.env.OPENFACTORY_HOME, 'chats', chats().find((c) => c.title === 'hang helper').id, '1.pid'); write(`${its}.new`, String(left.pid)); fs.renameSync(`${its}.new`, its);
   // What is left holds the handover back for 15 seconds from the stop. That time never runs out here, so only its end lets the other one go on.
   const fresh = setInterval(() => { try { fs.utimesSync(its.replace(/pid$/, 'stop'), new Date(), new Date()); } catch { /* not there yet, or gone with the test */ } }, 500).unref();
-  await s.key('\x14'); await s.until(/Finished lately, 2/); await s.key('\x1b[B'); await s.until(/▸.*first/);
+  await s.key('\x14'); await s.until(/最近完成, 2/); await s.key('\x1b[B'); await s.until(/▸.*first/);
   await s.key('g');
-  assert.match(s.text(), /Every agent, in your chats[^]*wait a hand over is still under way/);
+  assert.match(s.text(), /你的对话和工厂里的每一个 agent[^]*一次交接仍在进行中/);
   await s.key(ENTER); await s.until(/❯ first +\n/); await s.key('\x07');
-  assert.doesNotMatch(s.text(), /Who goes on with this/);
-  assert.match(s.text(), /still under way/);
+  assert.doesNotMatch(s.text(), /谁接着做这个/);
+  assert.match(s.text(), /交接仍在进行中/);
   process.kill(-left.pid, 'SIGKILL');
   await waitFor(() => calls().length >= 3, 'the third call').finally(() => clearInterval(fresh));
   assert.deepEqual(calls().map((c) => c.me), ['claude', 'claude', 'codex']);
   assert.match(calls()[2].told, /hang helper/);
-  await s.until(/^(?![^]*still under way)/);
+  await s.until(/^(?![^]*交接仍在进行中)/);
 }));
 
 test('a waiting message never goes out in the middle of a handover', posix, () => open({ claude: 'in', codex: 'in' }, { fresh: false }, async (s, { calls }) => {
   await s.until(/✻ Claude[^]*⬡ ChatGPT/);
-  await s.type('polite'); await s.key(ENTER); await s.until(/at work/);
-  await s.type('for later'); await s.key(ENTER); await s.until(/Waiting, sent when it is done/);
-  await s.key('\x07'); await s.until(/It still runs/); await s.key(ENTER); await s.until(/Enter again stops/); await new Promise((r) => setTimeout(r, 300)); await s.key(ENTER);
-  await s.until(/It finished by itself meanwhile, so nothing was handed over/);
+  await s.type('polite'); await s.key(ENTER); await s.until(/在工作中/);
+  await s.type('for later'); await s.key(ENTER); await s.until(/在等待，等它做完就发送/);
+  await s.key('\x07'); await s.until(/它还在运行/); await s.key(ENTER); await s.until(/再按一次 Enter 会停下/); await new Promise((r) => setTimeout(r, 300)); await s.key(ENTER);
+  await s.until(/这期间它已经自己结束了，所以没有交接/);
   // Then it goes as it would have without all this.
   await s.until(/❯ for later[^]*Done\./);
   assert.deepEqual(calls().map((c) => c.me), ['claude', 'claude']);
@@ -482,7 +482,7 @@ test('the chosen agent is always in sight, and stays the same one from the first
 test('a second x stops only the agent the first one was for, by name, and the menu keeps its letters away', () => {
   let state = settle(many(3)); const lines = choices(state);
   state = settle(press(state, 'x', { lines }));
-  assert.match(frame(state, { width: 132, height: 38 }).map(plain).join('\n'), /x again stops Chat c0/);
+  assert.match(frame(state, { width: 132, height: 38 }).map(plain).join('\n'), /x 再按一次就停下 Chat c0/);
   assert.deepEqual(press(state, 'x', { lines }).act, { halt: { chat: 'c0', n: 1 } });
   // It ended meanwhile, so another one stands in its place.
   const later = settle({ ...state, chats: state.chats.slice(1) });
@@ -529,8 +529,8 @@ test('a question waits until it is answered, and what broke off until it was see
 
 test('an error leaves the count once its chat was on the screen', posix, () => open({ claude: 'in' }, { fresh: false }, async (s, { over }) => {
   await s.until(/✻ Claude/);
-  await s.type('slow break'); await s.key(ENTER); await s.until(/at work/);
-  await s.key('\x14'); await s.until(/At work, 1/); over('slow break'); await s.until(/Needs you, 1[^]*It broke off: It broke/); await s.until(/● 1 for you/);
+  await s.type('slow break'); await s.key(ENTER); await s.until(/在工作中/);
+  await s.key('\x14'); await s.until(/在工作中, 1/); over('slow break'); await s.until(/等你处理, 1[^]*它中断了：It broke/); await s.until(/● 1 个等你/);
   await s.key(ENTER); await s.until(/! It broke/);
-  await s.until(/^(?![^]*for you)/);
+  await s.until(/^(?![^]*个等你)/);
 }));

@@ -8,14 +8,14 @@ import { called } from '../src/talk.mjs';
 import { ENTER, ESC, open, posix } from './screen.mjs';
 
 test('an account is renamed on its page, answers under the new name, and keeps it after a restart', posix, () => open({ claude: 'in', codex: 'in' }, { fresh: false }, async (s, { calls, start }) => {
-  await s.until(/What do you want to do\?/);
+  await s.until(/你想做什么？/);
   await s.key(ESC);
   await s.key('a');
   await s.until(/Claude +Max[^]*34% of 5 hours/);
   await s.key(ENTER);
-  await s.until(/Give it another name/);
+  await s.until(/给它换个名字/);
   await s.key('e');
-  await s.until(/What do you call Claude\?/);
+  await s.until(/你叫 Claude 什么？/);
   await s.type('Studio');
   await s.key(ENTER);
   await s.until(/Claude +Studio/);
@@ -25,7 +25,7 @@ test('an account is renamed on its page, answers under the new name, and keeps i
   await again.type('/account studio');
   await again.until(/Studio +Claude Code/);
   await again.key(ENTER);
-  await again.until(/in ~\/my-app[^\n]*Claude Studio/);
+  await again.until(/在 ~\/my-app[^\n]*Claude Studio/);
   assert.equal(calls().length, 0);
 }));
 

@@ -48,7 +48,7 @@ export function chatOf(id) {
     const left = last && !running && (!answer.done || !!answer.error) && group < 0 ? pid : null;
     const ended = (end) => { try { return written(path.join(dir, `${n}.${end}`)).mtimeMs; } catch { return 0; } };
     const lingers = !!left && Math.abs(Date.now() - (ended('stop') || ended('out'))) < LINGERS_MS && lives(-pid, said);
-    const why = stopped && !running ? 'You stopped it' : answer.error ?? (answer.done || running || Date.now() - Date.parse(said.began) < 5000 ? null : answer.hint || tidy(read(path.join(dir, `${n}.err`))).split('\n').at(-1) || 'It was cut off');
+    const why = stopped && !running ? '你停下了它' : answer.error ?? (answer.done || running || Date.now() - Date.parse(said.began) < 5000 ? null : answer.hint || tidy(read(path.join(dir, `${n}.err`))).split('\n').at(-1) || '它被切断了');
     return { n, text: said.text ?? '', account: said.account, agent: said.agent, model: said.model ?? null, allow: said.allow ?? [], alone: !!said.alone, from: said.from, kept: said.kept, tracked: said.up !== undefined, seen: fs.existsSync(path.join(dir, `${n}.seen`)), began: said.began, up: said.up, ...answer, ...(running || i === all.length - 1 ? { sign: signOf(dir, n, said.began), last: running ? lastOf(answer) : '' } : {}), session: !why && (answer.done || answer.items.length) ? answer.session : null, running, lingers, left, stopped, pid: (running || lingers) && pid ? pid : null, error: why, fault: answer.error };
   });
   const last = turns.at(-1);
@@ -57,11 +57,11 @@ export function chatOf(id) {
   return { id, waits: all.filter((w) => !w.leaving), leaving: all.some((w) => w.leaving), title: about.title, folder: about.folder, account: last?.account ?? about.account, turns, running: !!last?.running, at: last?.began ?? about.began };
 }
 const LINGERS_MS = 15_000;
-const ENDING = 'What the last answer started is just being ended. Try again in a moment';
+const ENDING = '上一个回答启动的东西正在结束。过一会儿再试';
 /** Whether something the last answer started runs on, although it holds nothing back any more. */
 export const leaves = (chat) => { const t = chat.turns.at(-1); return !!t?.left && !t.lingers && lives(-t.left, t); };
 const WAIT = /^wait-(\d+)\.json$/;
-const CLOSED = 'OpenFactory was closed just before it was sent';
+const CLOSED = 'OpenFactory 在发送它之前就被关掉了';
 const HAND_MS = 5000; // sending takes a moment, and longer than this only when the screen that did it is gone
 const newest = (files, start) => Math.max(0, ...files.filter((f) => f.startsWith(start)).map((f) => parseInt(f.slice(start.length), 10) || 0));
 /* A waiting message is `wait-1.json`, and nothing about it is ever replaced. Each change the person makes to it is one more file, `wait-1.to-1.json`.
@@ -73,7 +73,7 @@ function waitOf(dir, files, n, turns) {
   const w = files.filter((f) => f.startsWith(`${start}to-`)).sort((a, b) => parseInt(a.slice(start.length + 3), 10) - parseInt(b.slice(start.length + 3), 10)).reduce((all, f) => ({ ...all, ...json(read(path.join(dir, f))) }), { n, ...json(read(path.join(dir, `${start}json`))) });
   const k = newest(files, `${start}try-`);
   if (!k) return w;
-  if (files.includes(`${start}not-${k}`)) return { ...w, why: read(path.join(dir, `${start}not-${k}`)) || 'It could not be sent' };
+  if (files.includes(`${start}not-${k}`)) return { ...w, why: read(path.join(dir, `${start}not-${k}`)) || '它没能发送出去' };
   const file = path.join(dir, `${start}try-${k}`);
   if (read(file) === 'back') return null;
   return Date.now() - fs.statSync(file).mtimeMs < HAND_MS ? { ...w, leaving: true } : { ...w, why: CLOSED };
@@ -128,12 +128,12 @@ export const stays = (chat) => chat.waits?.[0]?.n <= Math.max(0, ...chat.turns.m
 /** Why a waiting message is not sent by itself, or null when the answer before it ended well. */
 export function holds(chat) {
   const t = chat.turns.at(-1);
-  if (!t || t.running) return 'it still answers';
-  if (stays(chat)) return 'it waited before you handed this over';
-  if (t.stopped) return 'you stopped the answer before it';
-  if (t.error || !t.done) return 'the answer before it broke off';
-  if (!t.alone && t.wants?.length) return 'it asks you something first';
-  return asks(t.items.findLast((i) => i.kind === 'text')?.text ?? '') ? 'it asked you something' : null;
+  if (!t || t.running) return '它还在回答';
+  if (stays(chat)) return '在你交接之前，它就已经在这里等了';
+  if (t.stopped) return '你停下了它前面那个回答';
+  if (t.error || !t.done) return '它前面那个回答中断了';
+  if (!t.alone && t.wants?.length) return '它要先问你一些事';
+  return asks(t.items.findLast((i) => i.kind === 'text')?.text ?? '') ? '它问了问题，在等你回答' : null;
 }
 // Here a question has to be the very end of the answer: this one calls the person, and the one above only holds a message back.
 const LAST = /[?？؟][\s*_`"'”’»)\]]*$/;
@@ -141,16 +141,16 @@ const LAST = /[?？؟][\s*_`"'”’»)\]]*$/;
 export function wantsYou(chat) {
   const t = chat.turns.at(-1);
   if (!t || t.running || t.stopped) return null;
-  if (t.error || !t.done) return `It broke off: ${t.error ?? 'nobody knows why'}`;
-  if (!t.alone && t.wants?.length) return `It asks to do this: ${t.wants[0].what}`;
+  if (t.error || !t.done) return `它中断了：${t.error ?? '没人知道为什么'}`;
+  if (!t.alone && t.wants?.length) return `它想要做这件事：${t.wants[0].what}`;
   const text = t.items.findLast((i) => i.kind === 'text')?.text ?? '';
-  return LAST.test(text) ? `It asks: ${text.trim().split('\n').at(-1)}` : null;
+  return LAST.test(text) ? `它问：${text.trim().split('\n').at(-1)}` : null;
 }
 /** True for the one screen that tells of this. */
 export const tellOf = (id, what) => firstToTell(at(id), what);
 /** Deletes a chat with everything said in it. What the agent did in the folder stays, and so does what the agent's own app keeps. */
 export function removeChat(id) {
-  if (chatOf(id).running) throw new Error('It still answers. Open it and stop it with ctrl x first');
+  if (chatOf(id).running) throw new Error('它还在回答。先打开它，用 ctrl x 停下它');
   discard('chats', id);
   known.delete(id);
 }
@@ -196,11 +196,11 @@ export function told(turns) {
 /** Sends a message. The words go in through a file, never as part of the command, so nothing in them can be read as an option. */
 export function send(id, account, text, { file, model, env, allow = [], alone, from, handed }) {
   const chat = chatOf(id);
-  if (chat.running) throw new Error('It still answers. Wait for it, or stop it');
+  if (chat.running) throw new Error('它还在回答。等它完成，或者停下它');
   if (chat.turns.at(-1)?.lingers) throw new Error(ENDING);
-  if (!text.trim()) throw new Error('Say something first');
+  if (!text.trim()) throw new Error('先说出点什么');
   const asks = AGENTS.find((a) => a.id === account.agent)?.chat?.ask;
-  if (!asks) throw new Error(`${account.title} can't chat inside the screen yet`);
+  if (!asks) throw new Error(`${account.title} 还不能在这里对话`);
   // The same account goes on with its session. Any other one starts a session of its own, and is told what was said.
   const before = chat.turns.findLast((t) => t.account === account.name && t.session);
   const since = before ? chat.turns.filter((t) => t.n > before.n) : chat.turns;
@@ -213,7 +213,7 @@ export function send(id, account, text, { file, model, env, allow = [], alone, f
   const dir = at(id);
   const said = `${since.length ? told(since) : ''}${text}`;
   const line = args.map((a) => (a === '{session}' ? session : a === '{words}' ? path.join(dir, `${n}.in`) : a));
-  try { keepNew(dir, `${n}.json`, JSON.stringify({ text, account: account.name, agent: account.agent, model: use || undefined, allow: may.length ? may : undefined, alone: free || undefined, from, kept: handed ? chat.waits.at(-1)?.n : undefined, session, up: os.uptime(), began: new Date().toISOString() })); } catch (e) { throw e.code === 'EEXIST' ? new Error('Another window has just sent a message in this chat') : e; }
+  try { keepNew(dir, `${n}.json`, JSON.stringify({ text, account: account.name, agent: account.agent, model: use || undefined, allow: may.length ? may : undefined, alone: free || undefined, from, kept: handed ? chat.waits.at(-1)?.n : undefined, session, up: os.uptime(), began: new Date().toISOString() })); } catch (e) { throw e.code === 'EEXIST' ? new Error('另一个窗口刚刚在这个对话里发送了消息') : e; }
   keepNew(dir, `${n}.in`, how.as === 'event' ? `${JSON.stringify({ event: 'user', message: { content: said } })}\n` : said);
   const [i, o, e] = channels(dir, n);
   try {

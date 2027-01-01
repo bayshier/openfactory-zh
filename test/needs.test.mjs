@@ -296,7 +296,7 @@ test('the Work page says how long each task waits, and in which order, as "needs
   assert.deepEqual(s.needs.map((x) => [x.task ?? x.what.split(':')[0], x.since]), [['old', ago(30)], ['gated', ago(20)], ['own', ago(10)], ['long', ago(5)], ['gone', ago(1)], ['no time', null]]);
   for (const r of runs) assert.equal(s.needs.find((x) => x.task === r.id).since, standsAt(r).since);
   const page = frame({ factories: [{ name: 'one', folder: '/one' }], status: { '/one': s }, accounts: [], chats: [], at: 1, tab: 2, from: 0, line: 0, now }, { width: 110, height: 60 }).join('\n');
-  assert.match(page, /Needs you, 6[^]*old[^]*30 min[^]*gated[^]*20 min[^]*long[^]*5 min/);
+  assert.match(page, /等你处理，6[^]*old[^]*30 min[^]*gated[^]*20 min[^]*long[^]*5 min/);
   const yes = taskLine(taskOf(runs[1])).acts[0].form;
   assert.deepEqual(commandOf(formOf(yes, taskOf(runs[1]), ['w'])).args, ['answer', 'gated', '--at', '0', '--next', 'write']);
 });
@@ -390,7 +390,7 @@ test('a question is read and answered on the screen, and a place goes on with it
     await until(() => task().state === 'needs you');
     const screen = start({ find: () => [{ name: 'my-app', folder }] });
     await screen.key('\x14'); // who is doing what
-    await screen.until(/Needs you[^]*a page on cups/);
+    await screen.until(/等你处理[^]*a page on cups/);
     await screen.key(ENTER);
     await screen.until(new RegExp(`${task().short}[^]*Which tea\\?`));
     await screen.key('a');

@@ -28,9 +28,9 @@ test('near the end of a plan the chat asks, offers the ones with most room, and 
   const state = { chats: [said('claude-code')], chat: 'c1', view: 'chat', accounts, factories: [], status: {} };
   assert.deepEqual(talkingTo(state).move.map((a) => a.name), ['claude-c', 'claude-b']);
   assert.equal(talkingTo(state).account.name, 'claude-code');
-  assert.match(text(state), /almost used up[^]*1 go on with .*12% used .*2 go on with .*40% used/);
+  assert.match(text(state), /快用完了[^]*1 接着用 .*12% used .*2 接着用 .*40% used/);
   assert.deepEqual(talkingTo({ ...state, next: 'claude-c' }).move, []);
-  assert.match(text({ ...state, next: 'claude-c' }), /Your next message goes there/);
+  assert.match(text({ ...state, next: 'claude-c' }), /你的下一条消息会发到那里/);
   // With room, while it answers, or with nobody to move to, it asks nothing.
   assert.deepEqual(talkingTo({ ...state, accounts: [account('claude-code', 50), ...accounts.slice(1)] }).move, []);
   assert.deepEqual(talkingTo({ ...state, chats: [{ ...said('claude-code'), running: true }] }).move, []);
@@ -44,27 +44,27 @@ const all = { factories: [{ name: 'Shop', folder: '/shop' }, { name: 'Site', fol
 
 test('ctrl k finds everything by name, what waits for the person first, and leads to exactly that line', () => {
   const list = finds({ ...all, find: { words: '', at: 0 } });
-  assert.equal(list[0].kind, 'for you');
-  for (const kind of ['for you', 'factory', 'chat', 'account', 'do']) assert.ok(list.some((x) => x.kind === kind), kind);
+  assert.equal(list[0].kind, '等你');
+  for (const kind of ['等你', '工厂', '对话', '账号', '做事']) assert.ok(list.some((x) => x.kind === kind), kind);
   const one = finds({ ...all, find: { words: 'site price', at: 0 } });
   assert.equal(one.length, 1);
   const to = settle({ ...all, ...one[0].to, tab: 2 }, true);
   assert.deepEqual([to.at, choices(to)[to.line].title], [2, 'Which price?']);
-  assert.deepEqual(finds({ ...all, find: { words: 'new factory', at: 0 } }).map((x) => x.act.form.kind), ['factory']);
-  assert.match(text({ ...all, find: { words: 'zzz', at: 0 } }), /Nothing has that name/);
+  assert.deepEqual(finds({ ...all, find: { words: '新建工厂', at: 0 } }).map((x) => x.act.form.kind), ['factory']);
+  assert.match(text({ ...all, find: { words: 'zzz', at: 0 } }), /没有叫这个名字的东西/);
   // The chosen one stays chosen when something new stands above it.
-  const chat = list.findIndex((x) => x.kind === 'chat');
+  const chat = list.findIndex((x) => x.kind === '对话');
   const more = { ...all, status: { ...all.status, '/shop': { ...status, needs: [...status.needs, { who: 'x', what: 'New question', since: null }] } } };
   const later = finds({ ...more, find: { words: '', at: 0 } });
-  assert.equal(later[spot({ at: chat, on: list[chat].id }, later)].kind, 'chat');
+  assert.equal(later[spot({ at: chat, on: list[chat].id }, later)].kind, '对话');
   assert.equal(new Set(list.map((x) => x.id)).size, list.length);
   for (const d of [{ width: 60, height: 14 }, { width: 80, height: 24 }, dims]) { const out = frame({ ...all, find: { words: '', at: list.length - 1 } }, d); assert.equal(out.length, d.height); assert.ok(out.every((l) => size(l) <= d.width)); assert.ok(out.map(plain).join('\n').includes(list.at(-1).title)); }
 });
 
 test('a factory shows its six building blocks and its team, whatever the roles are called', () => {
   const out = text({ ...all, at: 1, tab: 4 });
-  for (const part of [/Roles/, /Lead, Builder, Reviewer/, /Workflows/, /Build a feature, Fix a bug/, /Checks/, /Limits/, /3 of 9 steps/, /Standard/, /Numbers/, /The team/, /hands to Reviewer/]) assert.match(out, part);
-  assert.doesNotMatch(text({ ...all, at: 1, tab: 4, status: { ...all.status, '/shop': { ...status, setup: { home: false, start: 'code' } } } }), /The team/);
+  for (const part of [/角色/, /Lead, Builder, Reviewer/, /工作流/, /Build a feature, Fix a bug/, /检查/, /上限/, /9 个步骤里有 3/, /标准/, /数字/, /团队 *\n/, /交给 Reviewer/]) assert.match(out, part);
+  assert.doesNotMatch(text({ ...all, at: 1, tab: 4, status: { ...all.status, '/shop': { ...status, setup: { home: false, start: 'code' } } } }), /团队 *\n/);
 });
 
 test('what an agent can take on goes to a chat too, with the words the person read to their end', () => {
@@ -98,7 +98,7 @@ test('a chat can begin in another folder, and a factory in any, but never in the
   assert.equal(type(newFactory('~/here'), '/sub').fields[0].value, '~/here/sub', 'what is typed goes on after it');
   assert.equal(type(newFactory('~/here'), '-2').fields[0].value, '~/here-2');
   assert.equal(type(newFactory('~/here'), '-2/x').fields[0].value, '~/here-2/x');
-  assert.match(text({ ...all, form: newFactory('~/') }), /New factory[^]*The folder of your project/);
+  assert.match(text({ ...all, form: newFactory('~/') }), /新建工厂[^]*你的项目的文件夹/);
 });
 
 test('a task shows what it changed since it began, committed or not', () => {
@@ -124,10 +124,10 @@ test('what an agent was not allowed to do is shown whole, and y allows exactly t
   assert.deepEqual(wants(['WebFetch', { url: 'https://example.com/a' }], ['Edit', { file_path: '/etc/hosts' }]).map((x) => x.rule), ['WebFetch(domain:example.com)', null]);
   const chat = said('claude-work'); chat.turns[0].wants = wants(['Bash', { command: 'npm test' }]);
   const state = { ...all, view: 'chat', chat: 'c1', chats: [chat], up: 0 };
-  assert.match(text(state), /It asks you first[^]*npm test[^]*y allow this and go on/);
+  assert.match(text(state), /它会先问你[^]*npm test[^]*y 允许这个并继续/);
   assert.equal(talkingTo(state).may.length, 1);
   const both = { ...said('claude-work') }; both.turns[0].wants = wants(['Edit', { file_path: '/etc/hosts' }], ['Bash', { command: 'npm test' }]);
-  assert.match(text({ ...state, chats: [both] }), /npm test[^]*Edit \/etc\/hosts[^]*only be allowed in its own app/);
+  assert.match(text({ ...state, chats: [both] }), /npm test[^]*Edit \/etc\/hosts[^]*只能在它自己的应用里允许/);
   // Not while it is scrolled away, for another account, in a window too low for it, or for an agent that takes no such word.
   assert.equal(talkingTo({ ...state, up: 3 }).may.length, 0);
   assert.equal(talkingTo({ ...state, next: 'x', accounts: [...all.accounts, account('x', 1)] }).may.length, 0);
@@ -159,7 +159,7 @@ test('what was allowed holds in its chat only, and working by itself until it is
 
 test('the words stand on the page they are handed on from, also with no agent of ours here, and what is typed is never hidden', () => {
   const built = linesOf({ ...status, built: { ask: 'Set it up.', files: [], refused: [], rows: { of: 9, before: 0, now: 4 } } }, 'Setup').find((x) => x.id === 'setup');
-  assert.match(text({ ...all, at: 1, tab: 4, open: built, helpers: [] }), /What your agent is told[^]*Set it up/);
+  assert.match(text({ ...all, at: 1, tab: 4, open: built, helpers: [] }), /你的 agent 会被告知什么[^]*Set it up/);
   const low = { chats: [said('claude-code')], chat: 'c1', view: 'chat', accounts: [account('claude-code', 97), account('claude-b', 4)], factories: [], status: {}, draft: `${'word '.repeat(60)}THE-END` };
   assert.match(text(low, { width: 60, height: 14 }), /THE-END/);
   // An agent that answers here takes the words too, not only one that opens with them.

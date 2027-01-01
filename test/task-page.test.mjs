@@ -35,11 +35,11 @@ const shows = (state, dims = { width: 132, height: 90 }) => { const all = frame(
 test('the page of a finished review shows the way, who did it, what changed and what is still open', () => {
   const state = at(run(built, passed), { changed: { id: 'task:t1', files: [{ file: 'export.js', plus: 86, minus: 4 }, { file: 'new.js', plus: null, minus: 0 }], plus: 86, minus: 4 } });
   const page = shows(state);
-  for (const part of [/Your call/, /Build +Review +Merge/, /Claude +⬡ ChatGPT +for lead/, /What happened/, /Ready for "Merge"/, /2 files +│?.*\+86 -4/, /The review by codex said[^]*A blank name is still taken/, /Enter.*Have Claude Code do it/, /OpenFactory itself never merges, and ran no check of its own/]) assert.match(page, part);
+  for (const part of [/由你定夺/, /Build +Review +Merge/, /Claude +⬡ ChatGPT +为 lead/, /发生了什么/, /为"Merge"准备好了/, /2 个文件 +│?.*\+86 -4/, /codex 的审阅说[^]*A blank name is still taken/, /Enter.*让 Claude Code 来做/, /OpenFactory 自己从不合并/]) assert.match(page, part);
   assert.doesNotMatch(page, /tests? pass/i);
   shows(state, { width: 80, height: 24 }); shows(state, { width: 60, height: 14 });
-  assert.match(shows(at(run(built, passed, did(3, 'build', 'builder', 'claude', { next: 'merge', changed: true })))), /Files changed after this review/);
-  assert.match(shows(at(run({ ...built, next: 'merge' }))), /Nobody has reviewed this/);
+  assert.match(shows(at(run(built, passed, did(3, 'build', 'builder', 'claude', { next: 'merge', changed: true })))), /这次审阅之后文件又改了/);
+  assert.match(shows(at(run({ ...built, next: 'merge' }))), /还没有人审阅过这个/);
 });
 
 test('a task that is done without a change says why, and offers no change to look at', () => {
@@ -69,9 +69,9 @@ test('a running step shows what its agent does, and says that words cannot reach
   const r = run(built, did(2, 'review', 'reviewer', 'codex', { ok: false, running: true, pid: 1 }));
   const live = { id: 'task:t1', items: [{ kind: 'did', what: 'Read export.js', state: 'done' }, { kind: 'diff', file: 'export.js', plus: ['two'], minus: ['one'], state: 'done' }, { kind: 'did', what: 'npm test', state: 'running' }] };
   const page = shows(at(r, { live }));
-  for (const part of [/Right now: Review/, /Read export\.js/, /export\.js +\+1 -1/, /npm test/, /can't reach it while it works/]) assert.match(page, part);
+  for (const part of [/此刻：Review/, /Read export\.js/, /export\.js +\+1 -1/, /npm test/, /它工作时你的话传不进去/]) assert.match(page, part);
   assert.deepEqual(taskLine(taskOf(r)).acts.map((a) => a.key), ['s']);
-  assert.match(shows(at(r)), /says what it did only when it is done/);
+  assert.match(shows(at(r)), /这个 agent 只在做完时才说出它做了什么/);
 });
 
 test('an answer moves nothing: not where a task stands, not what was handed over', () => {
@@ -89,7 +89,7 @@ test('an answer moves nothing: not where a task stands, not what was handed over
 test('the form to talk names who can still be asked', () => {
   const t = taskOf(run(built, passed));
   const form = formOf(taskLine(t).acts.find((a) => a.key === 't').form, t, ['claude', 'codex']);
-  assert.deepEqual(form.fields[1].options.map((o) => o.label), ['Review: codex', 'Build: claude']);
+  assert.deepEqual(form.fields[1].options.map((o) => o.label), ['Review：codex', 'Build：claude']);
   assert.equal(commandOf(form).missing, 'say');
   let f = [...'Why?'].reduce((x, c) => fill(x, c, c), form);
   f = fill(fill(f, '', 'down'), '', 'right');
@@ -102,7 +102,7 @@ test('which AI works for a role is chosen on the Setup page, and suggested when 
   const team = { roles: [{ id: 'lead', name: 'Lead', hands: [] }, { id: 'builder', name: 'Builder', edits: true, hands: [] }, { id: 'reviewer', name: 'Reviewer', reviews: true, hands: [] }], flows: ['Feature'], asks: 1, checks: 1, steps: 3 };
   const s = { ...NOTHING, at: now, tasks: [], setup: { home: true, team }, ai: { reviewer: 'codex' } };
   const state = { factories: [{ name: 'one', folder: '/one' }], status: { '/one': s }, at: 1, tab: 4, now, helpers };
-  assert.match(shows(state), /Builder.*no fixed AI[^]*Reviewer.*codex/);
+  assert.match(shows(state), /Builder.*没有固定的 AI[^]*Reviewer.*codex/);
   const lines = choices(state).filter((l) => l.id.startsWith('role:'));
   assert.deepEqual(lines.map((l) => l.id), ['role:builder', 'role:reviewer']); // a lead is the person's own agent
   const form = newRole({ ...lines[1].acts[0].form, names: ['claude', 'codex'], now: 'codex' });
@@ -118,23 +118,23 @@ test('a step done three times is not ready: the page says why, and what the pers
   const round = [1, 3, 5].flatMap((n) => [{ ...built, n }, { ...passed, n: n + 1, next: 'build' }]);
   const asks = { ...flow, steps: flow.steps.map((s) => (s.id === 'build' ? { ...s, asks: ['the size of the change'] } : s)) };
   const page = shows(at({ ...run(...round), flow: asks }));
-  assert.match(page, /was done 3 times and is still not through[^]*You decide here: the size of the change[^]*Stopped at "Build"/);
-  assert.doesNotMatch(page, /Ready for|say yes/);
+  assert.match(page, /was done 3 times and is still not through[^]*在这里由你决定：the size of the change[^]*停在"Build"/);
+  assert.doesNotMatch(page, /准备好了|说好/);
 });
 
 test('only somebody with the role of a reviewer has reviewed, and a file changed later by anybody is said', () => {
   const twice = { ...flow, steps: flow.steps.map((s) => (s.id === 'review' ? { ...s, by: ['builder'], reads: true } : s)) };
   const page = shows(at({ ...run(built, { ...passed, role: 'builder', reads: true }), flow: twice }));
-  assert.match(page, /Nobody has reviewed this/);
-  assert.doesNotMatch(page, /The review by/);
+  assert.match(page, /还没有人审阅过这个/);
+  assert.doesNotMatch(page, /审阅说/);
   const files = { id: 'task:t1', files: [], plus: 0, minus: 0, lines: [] };
-  assert.match(shows(at(run(built, passed), { changed: { ...files, later: true } })), /Files changed after this review/);
-  assert.doesNotMatch(shows(at(run(built, passed), { changed: { ...files, later: false } })), /Files changed after/);
+  assert.match(shows(at(run(built, passed), { changed: { ...files, later: true } })), /这次审阅之后文件又改了/);
+  assert.doesNotMatch(shows(at(run(built, passed), { changed: { ...files, later: false } })), /这次审阅之后/);
 });
 
 test('what could not be read is said, and never looks like no change', () => {
   const lost = { changed: { id: 'task:t1', files: [], lines: [], error: 'not a git repository' } };
-  for (const more of [lost, { ...lost, diff: true }]) { const page = shows(at(run(built, passed), more)); assert.match(page, /could not be read: not a git repository/); assert.doesNotMatch(page, /No file changed/); }
+  for (const more of [lost, { ...lost, diff: true }]) { const page = shows(at(run(built, passed), more)); assert.match(page, /改动了什么读不出来：not a git repository/); assert.doesNotMatch(page, /没有文件改动/); }
 });
 
 test('a task that stopped says the reason of the step that stopped it, also after a question was answered', () => {
@@ -197,7 +197,7 @@ test('one rule says who does each role, and whoever reads is another one where t
   assert.equal(f.fields[3].options[0].does, 'editor: c · checker: a');
   // Of several reviewers one was chosen: the form names no other, and no name goes along that would decide it.
   const some = newTask({ flows: [{ id: 'feature', name: 'F' }], names, team: [...team, { id: 'checker', reads: true }], ai: { writer: 'a', editor: 'c' } });
-  assert.equal(some.fields[3].options[0].does, 'editor: c · checker: whoever is free when it starts');
+  assert.equal(some.fields[3].options[0].does, 'editor: c · checker: 开工时谁空闲就是谁');
   assert.deepEqual(commandOf([...'x'].reduce((x, c) => fill(x, c, c), some)).args, ['run', 'x', '--workflow', 'feature']);
   // A first review goes to somebody else than who built it.
   const simple = taskOf({ ...run(built), flow: undefined });

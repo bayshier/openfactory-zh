@@ -46,7 +46,7 @@ export function quietFor(sign, { now, set, awake = 0 }) {
   const m = sign ? Math.floor((now - Math.max(sign, awake)) / 60_000) : 0;
   return most && m >= most ? m : 0;
 }
-export const quietWords = (min, last) => `No activity for ${min < 120 ? `${min} min` : `${Math.round(min / 60)} h`}. ${last ? `Last: ${last}` : 'It has reported nothing yet'}`;
+export const quietWords = (min, last) => `${min < 120 ? `${min} 分钟` : `${Math.round(min / 60)} 小时`}没有动静。${last ? `最后一步：${last}` : '它还没有报告过任何东西'}`;
 
 /** True for the first screen that tells of something, and only once. The mark stands beside the chat or the task it is about. */
 export function firstToTell(dir, name) { try { if (!fs.existsSync(dir)) return false; keepNew(dir, name, ''); return true; } catch { return false; } }

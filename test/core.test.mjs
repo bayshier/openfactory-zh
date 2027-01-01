@@ -79,9 +79,9 @@ test('a message written ahead waits, goes once, and only after an answer that en
   const t = (more) => holds({ turns: [{ done: true, items: [{ kind: 'text', text: 'Done.' }], ...more }] });
   assert.equal(t(), null);
   const says = (text) => t({ items: [{ kind: 'text', text }] });
-  for (const q of ['Which one?\n1. Red\n2. Blue', 'Shall I? Let me know.', '**Ready?**', '続けますか？はい', 'Red or blue?\n\nI wait.', 'deploy to https://x.com?', '_Delete them?_', 'Shall I?...', '```\nShall I?', 'I changed `a?.b`.', `Shall I?\n${`${'\t'.repeat(9)}x\n`.repeat(150)}`]) assert.equal(says(q), 'it asked you something', q);
+  for (const q of ['Which one?\n1. Red\n2. Blue', 'Shall I? Let me know.', '**Ready?**', '続けますか？はい', 'Red or blue?\n\nI wait.', 'deploy to https://x.com?', '_Delete them?_', 'Shall I?...', '```\nShall I?', 'I changed `a?.b`.', `Shall I?\n${`${'\t'.repeat(9)}x\n`.repeat(150)}`]) assert.equal(says(q), '它问了问题，在等你回答', q);
   for (const no of ['Done.', `Why? ${'All of it is done. '.repeat(100)}`]) assert.equal(says(no), null, no);
-  assert.match(t({ stopped: true }), /stopped/);
+  assert.match(t({ stopped: true }), /你停下了/);
   for (const bad of [{ running: true }, { error: 'x' }, { done: false }, { wants: [{ what: 'x' }] }, { items: [{ kind: 'text', text: 'Red or blue?' }] }]) assert.ok(t(bad), JSON.stringify(bad));
 });
 
@@ -103,6 +103,6 @@ test('an account and a preset never share a name, and find lists what rests last
   assert.equal(readyName('claude-code', 'Claude', []), 'claude-2');
   const chat = (id, running) => ({ id, title: id, running, turns: [] });
   const s = { working: [], needs: [], rows: [], numbers: [] };
-  const list = finds({ chats: [chat('rests', false), chat('runs', true)], factories: [{ name: 'quiet', folder: '/q' }, { name: 'busy', folder: '/b' }], status: { '/q': s, '/b': { ...s, working: [{ who: 'x', what: 'y' }] } }, accounts: [{ name: 'claude-code', agent: 'claude-code', state: 'in' }] }).filter((x) => ['chat', 'factory', 'account'].includes(x.kind));
+  const list = finds({ chats: [chat('rests', false), chat('runs', true)], factories: [{ name: 'quiet', folder: '/q' }, { name: 'busy', folder: '/b' }], status: { '/q': s, '/b': { ...s, working: [{ who: 'x', what: 'y' }] } }, accounts: [{ name: 'claude-code', agent: 'claude-code', state: 'in' }] }).filter((x) => ['对话', '工厂', '账号'].includes(x.kind));
   assert.deepEqual(list.map((x) => x.title), ['busy', 'runs', 'Claude', 'rests', 'quiet']);
 });

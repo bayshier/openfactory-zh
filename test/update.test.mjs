@@ -50,8 +50,8 @@ test('update installs over the copy that runs, and says so when it could not', a
 test('the screen says when a newer version is out, and u is nothing without one', () => {
   const state = { factories: [], at: 0, status: {}, view: 'accounts', chats: [], accounts: [], now: Date.now() };
   const see = (more, width = 132) => frame({ ...state, ...more }, { width, height: 24 }).map(plain);
-  assert.match(see({ newer: { version: '1.15.0', can: true } })[0], /↑ 1\.15\.0 is out.*u updates/);
-  assert.doesNotMatch(see({ newer: { version: '1.15.0', can: false } })[0], /u updates/);
+  assert.match(see({ newer: { version: '1.15.0', can: true } })[0], /↑ 1\.15\.0 已发布.*u 更新/);
+  assert.doesNotMatch(see({ newer: { version: '1.15.0', can: false } })[0], /u 更新/);
   assert.match(see({ newer: { version: '1.15.0', can: true } }, 80)[0], /↑ 1\.15\.0/);
   assert.doesNotMatch(see({})[0], /↑/);
   for (const width of [60, 80, 99, 100, 132]) assert.ok(see({ newer: { version: '10.10.10', can: true } }, width).every((l) => size(l) <= width));

@@ -27,9 +27,9 @@ import { settled, waitFor } from './wait.mjs';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 test('with everything signed in, one Enter leads to the box and a second one sends', posix, () => open({ claude: 'in', codex: 'in' }, {}, async (s, { calls, folder }) => {
-  await s.until(/Claude +✓ Ready[^]*ChatGPT +✓ Ready[^]*▸ Continue\W+with Claude and ChatGPT/);
+  await s.until(/Claude +✓ 就绪[^]*ChatGPT +✓ 就绪[^]*▸ 继续\W+用 Claude 和 ChatGPT/);
   await s.key(ENTER);
-  await s.until(/What do you want to do\?/);
+  await s.until(/你想做什么？/);
   await s.type('q?xa, hello'); // each of these is a shortcut elsewhere
   await s.until(/❯ q\?xa, hello/);
   await s.key(ENTER);
@@ -41,9 +41,9 @@ test('with everything signed in, one Enter leads to the box and a second one sen
 
 test('one that is not signed in signs in with its own app and comes back ready, and a sign-in that was left says so', posix, async () => {
   await open({ claude: 'out' }, {}, async (s) => {
-    await s.until(/Claude +○ Found, not signed in/);
+    await s.until(/Claude +○ 已找到，未登录/);
     await s.key(ENTER);
-    await s.until(/Claude +✓ Ready[^]*▸ Continue/);
+    await s.until(/Claude +✓ 就绪[^]*▸ 继续/);
     await s.key(ENTER);
     await s.type('hello');
     await s.key(ENTER);
@@ -51,24 +51,24 @@ test('one that is not signed in signs in with its own app and comes back ready, 
     assert.equal(s.keys, 3);
   });
   await open({ claude: 'cancel' }, { width: 80, height: 24 }, async (s) => {
-    await s.until(/not signed in/);
+    await s.until(/已找到，未登录/);
     await s.key(ENTER);
-    await s.until(/is not signed in: its sign-in was closed or did not work\.\s+Press\W+Enter\s+to\s+try\s+again/);
+    await s.until(/没有登录：它的登录窗口被关掉了[^]*再试一次/);
     await s.key('c'); // going on without one is always possible
-    await s.until(/What do you want to do\?/);
+    await s.until(/你想做什么？/);
     await s.type('hello');
     await s.key(ENTER);
-    await s.until(/What you wrote stays in the box[^]*Found, not signed in/);
+    await s.until(/你写下的会留在框里[^]*已找到，未登录/);
   });
 });
 
 test('with nothing installed the first line says how to get it, and one that is installed meanwhile is found', posix, () => open({}, {}, async (s, { install }) => {
-  await s.until(/Not installed yet[^]*Claude/);
-  assert.doesNotMatch(s.text(), /✓ Ready/);
+  await s.until(/尚未安装[^]*Claude/);
+  assert.doesNotMatch(s.text(), /✓ 就绪/);
   await s.key(ENTER);
   await s.until(/claude\.ai\/install\.sh/);
   install('claude', 'in');
-  await s.until(/Claude +✓ Ready/);
+  await s.until(/Claude +✓ 就绪/);
   await s.key(ENTER);
   await s.type('hello');
   await s.key(ENTER);
@@ -83,24 +83,24 @@ test('an AI that is missing is installed with the line of its maker, only on Ent
     claude.install = { unix: 'cp ../load ../bin/claude | cat; echo ran >> ../runs' };
     await open({}, {}, async (s, { top, install }) => {
       install('claude', 'out'); fs.renameSync(path.join(top, 'bin', 'claude'), path.join(top, 'load'));
-      await s.until(/Not installed yet[^]*Claude[^\n]*Enter[^\n]*install it/);
+      await s.until(/尚未安装[^]*Claude[^\n]*Enter[^\n]*按 Enter 安装/);
       await s.key(ENTER);
-      await s.until(/This runs here[^]*bin\/claude[^]*Enter\W+install it/);
+      await s.until(/这会在这里[^]*bin\/claude[^]*Enter\W+安装它/);
       assert.equal(fs.existsSync(path.join(top, 'runs')), false, 'nothing ran before the Enter on that line');
       await s.key(ENTER); // too soon after the one before, as from a key that is held down
-      await s.until(/Read the line first/);
+      await s.until(/先读一读那一行/);
       assert.equal(fs.existsSync(path.join(top, 'runs')), false, 'an Enter that is held down installs nothing');
       await wait(800); await s.key(ENTER);
-      await s.until(/Claude +○ Found, not signed in/);
+      await s.until(/Claude +○ 已找到，未登录/);
       assert.equal(fs.readFileSync(path.join(top, 'runs'), 'utf8'), 'ran\n');
       await s.key(ENTER);
-      await s.until(/Claude +✓ Ready/);
+      await s.until(/Claude +✓ 就绪/);
     });
     claude.install = { unix: 'false | cat' };
     await open({}, {}, async (s) => {
-      await s.until(/Not installed yet/);
-      await s.key(ENTER); await s.until(/This runs here/); await wait(800); await s.key(ENTER);
-      await s.until(/Claude Code was not installed: its installer stopped or did not work/);
+      await s.until(/尚未安装/);
+      await s.key(ENTER); await s.until(/这会在这里/); await wait(800); await s.key(ENTER);
+      await s.until(/Claude Code 没有安装成功/);
     });
   } finally { claude.install = line; }
 });
@@ -108,7 +108,7 @@ test('an AI that is missing is installed with the line of its maker, only on Ent
 test('one that needs npm on a computer without it says what to get first, and has no key that installs', () => {
   const m = { agent: 'codex', title: 'Codex', docs: 'https://x.example', install: 'npm install -g x', lacks: 'npm' };
   assert.deepEqual(missingLine(m).acts, []);
-  assert.match(installPage(m, 80).map(plain).join('\n'), /needs npm, which comes with Node\.js[^]*nodejs\.org/);
+  assert.match(installPage(m, 80).map(plain).join('\n'), /需要 npm[^]*Node\.js[^]*nodejs\.org/);
   assert.deepEqual(missingLine({ ...m, lacks: null }).acts, [{ key: 'return', install: { ...m, lacks: null } }]);
 });
 
@@ -127,22 +127,22 @@ test('no project has a say in what an installer runs, and all of its line is sho
 });
 
 test('one that never answers holds nothing up, and the page fits when the window changes', posix, () => open({ claude: 'hang', codex: 'in' }, {}, async (s) => {
-  await s.until(/Claude +\S+ looking[^]*ChatGPT +✓ Ready[^]*▸ Continue/); // before the product gives up on Claude, after 10 seconds
+  await s.until(/Claude +\S+ 正在查看[^]*ChatGPT +✓ 就绪[^]*▸ 继续/); // before the product gives up on Claude, after 10 seconds
   s.size(80, 24);
-  await s.until(/Continue/);
+  await s.until(/继续/);
   assert.ok(s.text().split('\n').every((l) => size(l) <= 80));
   await s.key(ESC);
-  await s.until(/What do you want to do\?/);
+  await s.until(/你想做什么？/);
 }));
 
 test('Esc leaves the box, letters are keys again, and ? shows the keys of the page', posix, () => open({ claude: 'in' }, { fresh: false }, async (s) => {
-  await s.until(/What do you want to do\?/);
+  await s.until(/你想做什么？/);
   await s.key(ESC);
   await s.key('?');
-  await s.until(/Keys and help/);
+  await s.until(/按键与帮助/);
   await s.key(ESC);
   await s.key(',');
-  await s.until(/Settings[^]*New chats start with/);
+  await s.until(/设置[^]*新对话默认用哪个/);
   await s.key(ESC);
   await s.type('?');
   await s.until(/❯ \?/);
@@ -152,7 +152,7 @@ test('a chat in the whole home folder starts only after a second Enter', posix, 
   await s.until(/✻ Claude/);
   await s.type('hello');
   await s.key(ENTER);
-  await s.until(/whole home folder/);
+  await s.until(/整个主文件夹/);
   assert.equal(chats().length, 0);
   await s.type('!');
   await s.key(ENTER); // the words changed, so it asks again
@@ -169,12 +169,12 @@ test('what is written ahead waits, can be taken back, and is sent once when the 
   const other = start(); // a second screen on the same chats
   await s.type('second'); await s.key(ENTER);
   await s.type('third'); await s.key(ENTER);
-  await s.until(/Waiting, sent when it is done[^]*second[^]*third/);
+  await s.until(/在等待，等它做完就发送[^]*second[^]*third/);
   await s.key(UP);
   await s.until(/─\s+❯ third/);
   await s.key('\x15');
   over('a slow one');
-  await s.until(/❯ second[^]*Done\.[^]*❯ Say something/);
+  await s.until(/❯ second[^]*Done\.[^]*❯ 说点什么/);
   await new Promise((r) => setTimeout(r, 800));
   assert.deepEqual(calls().map((c) => c.told), ['a slow one', 'second']);
   // In an empty box up brings back what they said, and a wheel, which sends several at once, does not.
@@ -184,17 +184,17 @@ test('what is written ahead waits, can be taken back, and is sent once when the 
   await s.until(/─\s+❯ second/);
   await s.key('\x15');
   await s.key(UP.repeat(5));
-  assert.match(s.text(), /❯ Say something/);
+  assert.match(s.text(), /❯ 说点什么/);
   assert.ok(other);
 }));
 
 test('with nobody signed in, Enter leads to the sign-in, and the words are still there after it', posix, () => open({ claude: 'out' }, { fresh: false }, async (s, { calls }) => {
-  await s.until(/Claude +signed out/); // until it knows, a message is simply sent
+  await s.until(/Claude +未登录/); // until it knows, a message is simply sent
   await s.type('Say hello'); await s.key(ENTER);
-  await s.until(/Connect your AI[^]*What you wrote stays[^]*Found, not signed in/);
+  await s.until(/连接你的 AI[^]*你写下的会留在框里[^]*已找到，未登录/);
   assert.equal(calls().length, 0);
   await s.key(ENTER);
-  await s.until(/Claude +✓ Ready[^]*▸ Continue/);
+  await s.until(/Claude +✓ 就绪[^]*▸ 继续/);
   await s.key(ENTER);
   await s.until(/❯ Say hello/);
   await s.key(ENTER);
@@ -203,14 +203,14 @@ test('with nobody signed in, Enter leads to the sign-in, and the words are still
 
 test('an answer from before the sign-in counts neither during it nor after it', posix, async () => {
   for (const how of ['slow no', 'slow no, slow sign-in']) await open({ claude: how }, { fresh: false }, async (s) => {
-    await s.until(/Claude +signed out/);
+    await s.until(/Claude +未登录/);
     await s.type('Say hello'); await s.key(ENTER);
-    await s.until(/Connect your AI[^]*Found, not signed in/);
+    await s.until(/连接你的 AI[^]*已找到，未登录/);
     await s.key('?'); await s.key(ESC); await s.key('r'); // asks again, and the slow no is on its way
     await s.key(ENTER);
-    await s.until(/Claude is ready[^]*Claude +✓ Ready[^]*▸ Continue/);
+    await s.until(/Claude 已就绪[^]*Claude +✓ 就绪[^]*▸ 继续/);
     await new Promise((r) => setTimeout(r, 1300));
-    assert.match(s.text(), /Claude is ready[^]*Claude +✓ Ready[^]*▸ Continue/);
+    assert.match(s.text(), /Claude 已就绪[^]*Claude +✓ 就绪[^]*▸ 继续/);
   });
 });
 
@@ -218,7 +218,7 @@ test('a message whose screen was closed before the answer came is not sent by th
   await s.until(/✻ Claude/);
   await s.type('a slow one'); await s.key(ENTER);
   await s.type('later'); await s.key(ENTER);
-  await s.until(/Waiting, sent when it is done[^]*later/);
+  await s.until(/在等待，等它做完就发送[^]*later/);
   await s.key('\x03');
   await s.done;
   over('a slow one');
@@ -226,7 +226,7 @@ test('a message whose screen was closed before the answer came is not sent by th
   const again = start({ view: 'chats' });
   await again.until(/a slow one/);
   await again.key(ENTER);
-  await again.until(/Not sent, because OpenFactory was closed[^]*later/);
+  await again.until(/没有发送，因为OpenFactory 在发送它之前就被关掉了[^]*later/);
   assert.equal(calls().length, 1);
   await again.key(ENTER);
   await again.until(/❯ later[^]*Done\./);
@@ -234,10 +234,10 @@ test('a message whose screen was closed before the answer came is not sent by th
 
 test('nothing that waits is sent after a question, an error or a stop', posix, () => open({ claude: 'in' }, { fresh: false }, async (s, { calls, over }) => {
   await s.until(/✻ Claude/);
-  for (const [words, why] of [['ask me slow', /Not sent, because it asked/], ['slow break', /Not sent, because/], ['slow stop', /Not sent, because/]]) {
+  for (const [words, why] of [['ask me slow', /没有发送，因为它问了问题/], ['slow break', /没有发送，因为/], ['slow stop', /没有发送，因为/]]) {
     await s.type(words); await s.key(ENTER);
     await s.type('next'); await s.key(ENTER);
-    await s.until(/Waiting, sent when it is done[^]*next/);
+    await s.until(/在等待，等它做完就发送[^]*next/);
     if (words === 'slow stop') await s.key('\x18'); else over(words);
     await s.until(why);
     await new Promise((r) => setTimeout(r, 500));
@@ -253,11 +253,11 @@ test('commands change who answers, and other words with a slash go to the agent 
   await s.type('hello'); await s.key(ENTER);
   await s.until(/Done\./);
   await s.type('/');
-  await s.until(/\/model[^]*\/account[^]*\/use[^]*\/handover[^]*1 of \d\d/);
+  await s.until(/\/model[^]*\/account[^]*\/use[^]*\/handover[^]*1 \/ \d\d/);
   await s.type('use plan'); await s.key(ENTER);
   await s.until(/✻ Claude · big/);
   await s.type('/usr/bin is what?'); await s.key(ENTER);
-  await s.until(/is what\?[^]*Done\.[^]*❯ Say something/);
+  await s.until(/is what\?[^]*Done\.[^]*❯ 说点什么/);
   const [first, second] = calls();
   assert.equal(first.me, 'codex');
   assert.equal(second.args[second.args.indexOf('--model') + 1], 'big');
@@ -309,7 +309,7 @@ test('the lines of the first pages: what is here first, the sensible one chosen,
   const lines = (list, missing = []) => connectLines(list.map((a) => ({ id: `account:${a.name}`, of: a, parts: [], acts: [] })), missing);
   const full = lines([account('claude'), account('codex', { agent: 'codex', title: 'Codex', limits: [{ main: true, used: 100, title: 'This week' }] })]);
   const page = connectPage(full, { line: 2, tick: 0 }, 92).map(plain).join('\n');
-  assert.match(page, /Claude +✓ Ready[^]*ChatGPT +! Used up for now[^]*Continue\W+with Claude\n/);
+  assert.match(page, /Claude +✓ 就绪[^]*ChatGPT +! 暂时用尽[^]*继续\W+用 Claude\n/);
   const mixed = lines([account('codex', { agent: 'codex', state: 'out' }), account('claude')], [{ agent: 'gemini-cli', title: 'Gemini' }]);
   assert.deepEqual(mixed.map((l) => l.of?.name ?? l.missing?.agent ?? l.id), ['claude', 'codex', 'gemini-cli', 'continue']);
   assert.equal(mixed[nextStep(mixed)].id, 'continue');
@@ -327,8 +327,8 @@ test('a wish only fills the box, and find offers what can be done', () => {
   const at = lines.findIndex((l) => l.fill);
   const after = press({ ...state, line: at }, 'return', { lines });
   assert.deepEqual([after.wish.words, after.writing, after.view], [lines[at].fill, true, 'home']);
-  const acts = finds({ ...state, find: { words: '', at: 0 } }).filter((x) => x.kind === 'do').map((x) => x.title);
-  for (const t of ['New chat', 'Use the preset plan', 'New chat with Claude', 'Add an account', 'Connect your AI', 'Settings and presets', 'Keys and help']) assert.ok(acts.includes(t), t);
+  const acts = finds({ ...state, find: { words: '', at: 0 } }).filter((x) => x.kind === '做事').map((x) => x.title);
+  for (const t of ['新对话', '使用预设 plan', '和 Claude 开始新对话', '添加一个账号', '连接你的 AI', '设置与预设', '按键与帮助']) assert.ok(acts.includes(t), t);
 });
 
 test('every new page fits its window, with and without colour', () => {
@@ -350,7 +350,7 @@ const alone = (c) => c.args.lastIndexOf('auto') > 0;
 const besideIt = (lag) => () => open({ claude: 'in' }, { fresh: false, lag }, async (s, { calls, over }) => {
   await s.until(/✻ Claude/);
   await s.type('first slow'); await s.key(ENTER);
-  await s.until(/It answers/);
+  await s.until(/它正在回答/);
   await s.key('\x1b[Z'); // by itself
   await s.type('/model opus'); await s.key(ENTER);
   await s.type('two'); await s.key(ENTER);
@@ -368,14 +368,14 @@ test('of several held messages Enter sends the first, to the account that was ch
   await s.until(/⬡ ChatGPT/);
   await s.type('ask me slow'); await s.key(ENTER);
   for (const w of ['one', 'two']) { await s.type(w); await s.key(ENTER); }
-  await s.until(/Waiting, sent when it is done[^]*one[^]*two/);
+  await s.until(/在等待，等它做完就发送[^]*one[^]*two/);
   over('ask me slow');
-  await s.until(/Not sent, because it asked[^]*one +✻ Claude[^]*two +✻ Claude[^]*enter sends the first +↑ takes back the last/);
+  await s.until(/没有发送，因为它问了问题[^]*one +✻ Claude[^]*two +✻ Claude[^]*enter 发送第一条\s+↑ 收回最后一条/);
   await s.key('\x13');
   await s.until(/one +⬡ ChatGPT[^]*two +✻ Claude/);
   assert.deepEqual(chats()[0].waits.map((w) => w.account), ['codex', 'claude-code']); // it stands with the message, not only on this screen
   await s.key(ENTER);
-  await s.until(/❯ one +\n[^]*Not sent, because it asked[^]*two +✻ Claude[^]*enter sends it/); // it was told the question, and asks it too
+  await s.until(/❯ one +\n[^]*没有发送，因为它问了问题[^]*two +✻ Claude[^]*enter 发送它/); // it was told the question, and asks it too
   await s.key(ENTER);
   await s.until(/❯ two +\n[^]*(Done\.|Red or blue\?)/); // answered, so its call is written down
   assert.deepEqual(calls().map((c) => [c.me, c.told.split('\n').at(-1)]), [['claude', 'ask me slow'], ['codex', 'one'], ['claude', 'two']]);
@@ -393,15 +393,15 @@ test('a long paste arrives whole', posix, () => open({ claude: 'in' }, { fresh: 
 
 test('the chosen folder stays while an account is connected', posix, () => open({ claude: 'out' }, { fresh: false }, async (s, { top }) => {
   const other = path.join(top, 'user/other'); fs.mkdirSync(other);
-  await s.until(/say what|own words/i);
+  await s.until(/用你自己的话说出来|在这里说/);
   await s.type(`/folder ${other}`); await s.key(ENTER);
-  await s.until(/in \S*other/);
+  await s.until(/在 \S*other/);
   await s.type('hello'); await s.key(ENTER);
-  await s.until(/Connect your AI[^]*Found, not signed in/);
+  await s.until(/连接你的 AI[^]*已找到，未登录/);
   await s.key(ENTER);
-  await s.until(/Claude +✓ Ready[^]*▸ Continue/);
+  await s.until(/Claude +✓ 就绪[^]*▸ 继续/);
   await s.key('c');
-  await s.until(/❯ hello[^]*in \S*other/);
+  await s.until(/❯ hello[^]*在 \S*other/);
   await s.key(ENTER);
   await s.until(/Done\./);
   assert.equal(chats()[0].folder, other);
@@ -422,13 +422,13 @@ test('Enter takes the command that is lit, and a command leaves no draft', posix
   await s.type('hello'); await s.key(ENTER);
   await s.until(/Done\./);
   await s.type('/he'); await s.key(ENTER);
-  await s.until(/Keys in a chat/);
+  await s.until(/对话里的按键/);
   await s.key(ESC);
   await s.type('/new'); await s.key(ENTER);
-  await s.until(/What do you want to do\?/);
+  await s.until(/你想做什么？/);
   await s.type('half a wish');
   await s.key(ESC); await s.key('c'); await s.key(ENTER);
-  await s.until(/❯ Say something/);
+  await s.until(/❯ 说点什么/);
   await s.type('/new'); await s.key(ENTER);
   await s.until(/❯ half a wish/);
   assert.equal(calls().length, 1);
@@ -440,21 +440,21 @@ test('with words in the box the arrows stay in it, and leaving with words asks o
   await s.key(UP); await s.type('X'); await s.key(DOWN); await s.key(DOWN); await s.type('q');
   await s.until(/❯ abX[^]*cdq/);
   await s.key(ESC); await s.key('q');
-  await s.until(/not sent yet/);
+  await s.until(/还没有发送出去/);
   assert.match(s.text(), /abX/);
   await s.key('j'); await s.key('q');
-  await s.until(/not sent yet/);
+  await s.until(/还没有发送出去/);
   await s.key('q');
   await settled(s.done, 'it leave');
 }));
 
 test('one more account that was not signed in is not kept, and its name is free again', posix, () => open({ claude: 'in', codex: 'in' }, {}, async (s, { top, install }) => {
-  await s.until(/Claude +✓ Ready[^]*a add another/);
+  await s.until(/Claude +✓ 就绪[^]*a 再加一个/);
   install('claude', 'cancel');
-  await s.key('?'); await s.until(/Keys while you connect your AI[^]*One more account of the same AI/); await s.key(ESC);
+  await s.key('?'); await s.until(/连接你的 AI 时的按键[^]*同一个 AI 的另一个账号/); await s.key(ESC);
   for (let i = 0; i < 6; i += 1) await s.key(UP);
   await s.key('a');
-  await s.until(/was not added/);
+  await s.until(/没有被添加/);
   assert.ok(!fs.existsSync(path.join(top, 'home/accounts/work/account.json')));
   assert.equal(readyName('claude-code', 'Claude'), 'work');
   assert.ok(fs.existsSync(path.join(top, 'home/accounts/work/left-1')));
@@ -463,15 +463,15 @@ test('one more account that was not signed in is not kept, and its name is free 
 test('n on the page of the accounts opens the form for one more', posix, () => open({ claude: 'in' }, { fresh: false }, async (s) => {
   await s.until(/✻ Claude/);
   await s.key(ESC); await s.key('a'); await s.key('n');
-  await s.until(/Another account[^]*Which AI[^]*Its name here/);
+  await s.until(/再加一个账号[^]*哪个 AI[^]*在这里叫什么名字/);
 }));
 
 test('two more accounts at once get two names, and one whose screen ended meanwhile is found at the next start', posix, async () => {
   await open({ claude: 'late', codex: 'in' }, {}, async (s, { top }) => {
-    await s.until(/Claude +✓ Ready[^]*a add another/);
+    await s.until(/Claude +✓ 就绪[^]*a 再加一个/);
     for (let i = 0; i < 6; i += 1) await s.key(UP);
-    await s.key('a'); await s.until(/Looking whether/); await s.key('a');
-    await s.until(/4 connected/); // three is there only for a moment, and may never be seen
+    await s.key('a'); await s.until(/正在查看/); await s.key('a');
+    await s.until(/4 个已连接/); // three is there only for a moment, and may never be seen
     for (const n of ['work', 'claude-2']) assert.equal(JSON.parse(fs.readFileSync(path.join(top, 'home/accounts', n, 'account.json'), 'utf8')).name, n);
   });
   const begun = () => { const at = path.join(process.env.OPENFACTORY_HOME, 'accounts/work'); fs.mkdirSync(path.join(at, 'home'), { recursive: true }); fs.writeFileSync(path.join(at, 'begun-1.json'), JSON.stringify({ agent: 'claude-code', pid: 2 ** 22 + 1, at: new Date().toISOString() })); };
@@ -485,12 +485,12 @@ test('after a permission question each message goes with what was stored for it'
   await s.until(/✻ Claude/);
   await s.type('/model opus'); await s.key(ENTER);
   await s.type('need slow'); await s.key(ENTER);
-  await s.until(/It answers/);
+  await s.until(/它正在回答/);
   await s.key('\x1b[Z'); await s.type('/model haiku'); await s.key(ENTER);
   await s.type('next'); await s.key(ENTER);
   await s.until(/next +✻ Claude · haiku · works by itself/);
   over('need slow');
-  await s.until(/It asks you first[^]*next +✻ Claude · haiku · works by itself[^]*y allow this/);
+  await s.until(/它会先问你[^]*next +✻ Claude · haiku · works by itself[^]*y 允许这个并继续/);
   await s.key('\x1b[Z');
   await s.until(/next +✻ Claude · haiku · asks first/); // a choice made now is one for that message
   await s.key('\x1b[Z');
@@ -504,10 +504,10 @@ test('after a permission question each message goes with what was stored for it'
 test('what waits goes on also when the answer before it ends before the screen looks at it', posix, () => open({ claude: 'in' }, { fresh: false }, async (s, { calls, over, top }) => {
   await s.until(/✻ Claude/);
   await s.type('need slow'); await s.key(ENTER);
-  await s.until(/It answers/);
+  await s.until(/它正在回答/);
   await s.type('next'); await s.key(ENTER);
   over('need slow');
-  await s.until(/It asks you first[^]*y allow this/);
+  await s.until(/它会先问你[^]*y 允许这个并继续/);
   // A busy computer: the answer to the yes stands there before the start of it gives the screen back.
   const { spawn } = childProcess; const slept = new Int32Array(new SharedArrayBuffer(4));
   const out = path.join(top, 'home/chats', chats()[0].id, '2.out'); let ended = false;
@@ -531,9 +531,9 @@ test('whether to leave without unsent words is asked where it is always in sight
   await s.type(`${'many words '.repeat(20)}x`); await s.key('\x1b\r'); await s.type('a'); await s.key('\x1b\r'); await s.type('b'); await s.key(ENTER);
   await s.until(/Done\./);
   await s.type('draft'); await s.key('\x1b[5~'); await s.key('\x1b[5~'); await s.key('\x03');
-  await s.until(/not sent yet\. Same key again: leave/);
+  await s.until(/你写下的还没有发送出去。[^]*再按一次同一个键：离开/);
   await s.key('j');
-  await s.until(/^(?![^]*not sent yet)/);
+  await s.until(/^(?![^]*还没有发送出去)/);
 }));
 
 test('what comes late on a busy computer is still seen', posix, () => open({ claude: 'in' }, { fresh: false }, async (s) => {
@@ -554,9 +554,9 @@ test('x takes a chat away from the first page too', posix, () => open({ claude: 
   await s.until(/✻ Claude/);
   await s.type('hello'); await s.key(ENTER); await s.until(/Done\./);
   await s.key(ESC); await s.key(ESC);
-  await s.until(/Go on with[^]*hello/);
-  for (let i = 0; i < 8 && !/x delete/.test(s.text()); i += 1) await s.key(DOWN);
-  await s.key('x'); await s.until(/again deletes this chat/); await new Promise((r) => setTimeout(r, 350)); await s.key('x');
+  await s.until(/继续这些[^]*hello/);
+  for (let i = 0; i < 8 && !/x 删除/.test(s.text()); i += 1) await s.key(DOWN);
+  await s.key('x'); await s.until(/再按一次就永久删除这个对话/); await new Promise((r) => setTimeout(r, 350)); await s.key('x');
   await waitFor(() => !chats().length, 'the chat go');
 }));
 
@@ -597,7 +597,7 @@ test('a waiting message is never lost and never sent twice, whatever ends in bet
   assert.deepEqual([texts(), chatOf(id).leaving], [[], true]);
   assert.equal(takeBack(id, w.n), false);
   fs.utimesSync(path.join(dir, `wait-${w.n}.try-1`), new Date(Date.now() - 60_000), new Date(Date.now() - 60_000));
-  assert.match(texts()[0][1], /closed just before/);
+  assert.match(texts()[0][1], /在发送它之前就被关掉了/);
   // Of two screens one sends after an answer, once.
   waitIn(id, { text: 'three', account: 'a' });
   assert.equal(takeBack(id, w.n), true);
@@ -695,7 +695,7 @@ test('taking the right back holds while a message goes to another account', posi
   await s.type('one'); await s.key(ENTER);
   await s.key('\x1b[Z'); await s.until(/works by itself/); // for Claude, while a message waits
   over('ask me slow');
-  await s.until(/Not sent, because it asked/);
+  await s.until(/没有发送，因为它问了问题/);
   await s.key('\x13');
   await s.until(/one +⬡ ChatGPT/);
   await s.key(ENTER);

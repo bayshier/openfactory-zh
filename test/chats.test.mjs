@@ -103,7 +103,7 @@ test('chats, accounts and factories stand beside every page, and a chat fits eve
     assert.ok(out.every((l) => size(l) <= width), `${view} at ${width}`);
   }
   const out = frame({ ...state, draft: '' }, { width: 132, height: 38 }).map(plain).join('\n');
-  for (const part of [/by Agently/, /the last words/, /almost/, /91%/, /ctrl x stop/]) assert.match(out, part);
+  for (const part of [/by Agently/, /the last words/, /almost/, /91%/, /ctrl x 停下/]) assert.match(out, part);
   assert.doesNotMatch(out, /CHATS|FACTORIES|ACCOUNTS/); // a chat has the whole window until a person opens the menu
   const beside = frame({ ...state, draft: '', menu: true }, { width: 132, height: 38 }).map(plain).join('\n');
   for (const part of [/CHATS/, /FACTORIES/, /ACCOUNTS/, /the last words/]) assert.match(beside, part);
@@ -202,7 +202,7 @@ test('x twice deletes the chosen chat, wherever it is chosen, and nothing but th
   assert.deepEqual([go(s, 'x').remove, go(s, 'x', 'x').remove, go(s, 'down', 'x', 'x').remove, go(s, 'x', 'down', 'x').remove], [undefined, two, one, undefined]);
   assert.equal(go({ ...s, view: 'chat', chat: one, side: true }, 'x', 'x').remove, one);
   assert.equal(go({ ...s, side: true }, 'x', 'x').remove, undefined, 'the word above the chats is no chat');
-  assert.match(frame({ ...s, sure: true }, { width: 120, height: 30 }).map(plain).join('\n'), /x again deletes this chat for good/);
+  assert.match(frame({ ...s, sure: true }, { width: 120, height: 30 }).map(plain).join('\n'), /x 再按一次就永久删除这个对话/);
   removeChat(one);
   assert.deepEqual(chats().map((c) => c.id), [two]);
   assert.ok(fs.existsSync(folder));
@@ -357,8 +357,8 @@ test('a low window keeps the row that is written in, and says only what works th
   const low = show({ draft: `${'word '.repeat(60)}END`, caret: 303 }, 60, 14);
   assert.match(low, /END/);
   assert.doesNotMatch(show({ draft: '/s', caret: 2 }, 60, 14), /use it/);
-  assert.match(show({ draft: '', up: 5 }, 100, 24), /↓ 5 more +ctrl x stop/);
-  assert.match(show({ draft: '', sure: true }, 100, 24), /ctrl d again deletes/);
+  assert.match(show({ draft: '', up: 5 }, 100, 24), /↓ 还有 5 行\s+ctrl x 停下/);
+  assert.match(show({ draft: '', sure: true }, 100, 24), /ctrl d 再按一次就永久删除这个对话/);
 });
 
 test('the line under a chat names the model that answers, each limit, and the way to the menu', () => {
@@ -369,10 +369,10 @@ test('the line under a chat names the model that answers, each limit, and the wa
   assert.equal(said.ran, 'claude-opus-5-6', 'not the one of a helper, and no name that stands for none');
   const turn = { n: 1, text: 'Hi', account: 'work', agent: 'claude-code', model: null, allow: [], began: at(-60_000), running: false, ...said };
   const show = (x = {}, width = 120, more = {}) => frame({ factories: [], view: 'chat', chat: 'c1', now, accounts: [{ ...a, ...x }], chats: [{ id: 'c1', title: 'Hi', folder: '/p', account: 'work', turns: [turn], waits: [], running: false, at: turn.began }], ...more }, { width, height: 26 }).map(plain).findLast((l) => /Claude/.test(l));
-  assert.match(show(), /Claude work · opus-5-6 .*5 h 88% starts again in 2 h {2}week 46% {3}← menu/);
+  assert.match(show(), /Claude work · opus-5-6 .*5 h 88% starts again in 2 h {2}week 46% {3}← 菜单/);
   assert.match(show({ at: now, limits: [{ title: 'This week', used: 51, main: true }] }), /week 51%/, 'what the account said later counts');
   assert.doesNotMatch(show({}, 120, { draft: 'x' }), /menu/, 'while something is written the arrow moves in the text');
-  assert.doesNotMatch(show({}, 120, { menu: true }), /← menu/);
+  assert.doesNotMatch(show({}, 120, { menu: true }), /← 菜单/);
   assert.match(show({}, 62), /5 h 88%/, 'where there is little room the fullest counts');
   for (const w of [60, 75, 99, 100, 140]) for (const l of frame({ factories: [], view: 'chat', chat: 'c1', now, accounts: [a], chats: [{ id: 'c1', title: 'Hi', folder: '/p', account: 'work', turns: [turn], waits: [], running: false, at: turn.began }] }, { width: w, height: 26 })) assert.ok(size(plain(l)) <= w);
 });
@@ -426,8 +426,8 @@ test('the page of the accounts: by AI, each limit, and what is here already', ()
     const out = frame(state, { width, height: 50 }); const text = out.map(plain).join('\n');
     for (const o of out) assert.ok(size(plain(o)) <= width, `${width}`);
     // Cards where two have room beside each other, rows where not.
-    if (width >= 120) assert.match(text, /Claude[^]*work[^]*not signed in[^]*46% of the week[^]*34% of 5 hours[^]*ChatGPT[^]*100% of the month[^]*back in 2 h[^]*Already signed in on this computer[^]*Add all 2[^]*studio[^]*Add an account/);
-    else assert.match(text, /Claude[^]*main[^]*34%[^]*46%[^]*work[^]*not signed in[^]*ChatGPT[^]*100%[^]*Already signed in on this computer[^]*Add all 2[^]*studio[^]*Add an account/);
+    if (width >= 120) assert.match(text, /Claude[^]*work[^]*未登录[^]*46% of the week[^]*34% of 5 hours[^]*ChatGPT[^]*100% of the month[^]*back in 2 h[^]*这台电脑上已登录[^]*全部添加（2 个）[^]*studio[^]*添加一个账号/);
+    else assert.match(text, /Claude[^]*main[^]*34%[^]*46%[^]*work[^]*未登录[^]*ChatGPT[^]*100%[^]*这台电脑上已登录[^]*全部添加（2 个）[^]*studio[^]*添加一个账号/);
   }
   const lines = choices(state);
   assert.deepEqual(lines.map((x) => x.id), ['account:claude-code', 'account:work', 'account:codex', 'held:all', 'held:/h/.claude-studio', 'held:/h/.claude-twin', 'account:new']);

@@ -136,7 +136,7 @@ test('Usage has its own place in the menu and its own key, d switches the days, 
   assert.deepEqual([month.days, press(month, 'd', { high: 20, long: 90 }).days, press({ ...state, view: 'accounts' }, 'd', { high: 20, long: 90 }).days], [30, 7, undefined]);
   assert.ok(press(there, 'down', { high: 20, long: 90 }).from > 0);
   const big = frame(there, { width: 132, height: 38 }).map(plain).join('\n');
-  assert.match(big, /CHATS[^]*USAGE +s[^]*3\.0M new tokens this week[^]*ACCOUNTS[^]*FACTORIES/); assert.match(big, /d 30 days/);
+  assert.match(big, /CHATS[^]*USAGE +s[^]*3\.0M new tokens this week[^]*ACCOUNTS[^]*FACTORIES/); assert.match(big, /d 30 天/);
   for (const s of [there, month]) for (const [width, height] of [[60, 14], [80, 24], [100, 30], [132, 38], [220, 60]]) { const f = frame(s, { width, height }); assert.equal(f.length, height); assert.ok(f.every((l) => size(l) <= width), `${width}x${height}`); }
   assert.ok(page(there, 60, 14).every((l) => size(l) <= 60));
   // The accounts say the week in short, and where there is more.
@@ -183,12 +183,12 @@ test('the accounts stand as cards, and one that does not say what was used each 
   const a = (name, agent, more) => ({ name, agent, title: agent, state: 'in', chats: true, limits: [five(40, iso(2))], past: [], readings: [], env: {}, at: now, ...more });
   const state = { factories: [], view: 'accounts', at: 0, line: 0, now, accounts: [a('claude-code', 'claude-code', { used: { days } }), a('grok', 'grok')], held: [{ agent: 'claude-code', name: 'studio', home: '/h/.claude-studio', who: 'studio@x.example', same: 's' }], missing: [], chats: [], status: {} };
   const text = (line, width = 132) => frame({ ...state, line }, { width, height: 60 }).map(plain).join('\n');
-  assert.match(text(0), /[\u2801-\u28ff][^]*21K new tokens in 7 days[^]*does not say what was used each day[^]*40% of 5 hours[^]*Found on this computer[^]*studio/);
-  assert.doesNotMatch(text(0), /Already signed in on this computer/, 'it is offered once');
-  assert.match(text(2), /Enter[^\n]*adds it/);
+  assert.match(text(0), /[\u2801-\u28ff][^]*21K new tokens in 7 days[^]*does not say what was used each day[^]*40% of 5 hours[^]*这台电脑上已找到[^]*studio/);
+  assert.doesNotMatch(text(0), /这台电脑上已登录/, 'it is offered once');
+  assert.match(text(2), /Enter[^\n]*添加它/);
   assert.equal(choices({ ...state, line: 2 })[2].act.take.length, 1);
-  for (const height of [22, 26, 30]) assert.match(frame({ ...state, line: 2 }, { width: 132, height }).map(plain).join('\n'), /adds it/, 'the chosen card is in the window');
-  assert.match(text(0, 80), /Already signed in on this computer/, 'a narrow window keeps the list');
+  for (const height of [22, 26, 30]) assert.match(frame({ ...state, line: 2 }, { width: 132, height }).map(plain).join('\n'), /添加它/, 'the chosen card is in the window');
+  assert.match(text(0, 80), /这台电脑上已登录/, 'a narrow window keeps the list');
 });
 
 test('at this pace: a mark where a plan runs out, and nothing said too early', () => {

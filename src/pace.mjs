@@ -110,19 +110,19 @@ export function counted(limits, p, now = Date.now()) {
 /** How well a factory runs, with every reason. What could not be read is never called good. */
 export function verdict(s) {
   if (s.error) return { state: 'unknown', why: [s.error] };
-  const over = s.numbers.filter((n) => n.state === 'over').map((n) => `${n.title} is over its limit`);
+  const over = s.numbers.filter((n) => n.state === 'over').map((n) => `${n.title} 超出了它的上限`);
   const p = s.pace;
-  const slower = p && !p.partial && p.before.shipped >= 5 && p.now.shipped < p.before.shipped * 0.6 ? [`It ships less: ${p.now.shipped} changes in 7 days, ${p.before.shipped} the week before`] : [];
-  const longer = p && p.now.hours !== null && p.before.hours !== null && p.now.shipped >= 5 && p.before.shipped >= 5 && p.now.hours > p.before.hours * 1.5 && p.now.hours - p.before.hours >= 2 ? ['A change takes longer to land than the week before'] : [];
+  const slower = p && !p.partial && p.before.shipped >= 5 && p.now.shipped < p.before.shipped * 0.6 ? [`它交付得更少了：7 天内 ${p.now.shipped} 次改动，前一周 ${p.before.shipped} 次`] : [];
+  const longer = p && p.now.hours !== null && p.before.hours !== null && p.now.shipped >= 5 && p.before.shipped >= 5 && p.now.hours > p.before.hours * 1.5 && p.now.hours - p.before.hours >= 2 ? ['一次改动落地比前一周更久'] : [];
   const broken = s.findings.filter((f) => f.level === 'problem').length;
-  const faults = (n) => `has ${n} ${n === 1 ? 'fault' : 'faults'}`;
-  const teams = (s.departments ?? []).filter((d) => d.broken).map((d) => `${d.title}: its setup ${faults(d.broken)}`);
+  const faults = (n) => `有 ${n} 处毛病`;
+  const teams = (s.departments ?? []).filter((d) => d.broken).map((d) => `${d.title}：它的设置${faults(d.broken)}`);
   const big = (s.goals ?? []).flatMap((g) => g.look.map((x) => `${g.title}: ${x}`));
-  const look = [...s.problems, ...big, ...(s.needs.length ? [`${s.needs.length} ${s.needs.length === 1 ? 'thing waits' : 'things wait'} for you`] : []), ...over, ...slower, ...longer, ...(broken ? [`The setup ${faults(broken)}`] : []), ...teams];
+  const look = [...s.problems, ...big, ...(s.needs.length ? [`${s.needs.length} 件事在等你`] : []), ...over, ...slower, ...longer, ...(broken ? [`设置${faults(broken)}`] : []), ...teams];
   if (look.length) return { state: 'look', why: look };
   const unread = s.numbers.filter((n) => n.state !== 'ok' && n.state !== 'over').length;
-  if (unread) return { state: 'unknown', why: [`${unread} of ${s.numbers.length} numbers can't be judged: not measured lately, or from too few cases`] };
-  if (!s.numbers.length && !p?.now.shipped && !p?.before.shipped) return { state: 'unknown', why: ['Nothing was shipped in 14 days, and there are no limits yet'] };
+  if (unread) return { state: 'unknown', why: [`${s.numbers.length} 个数字里有 ${unread} 个无法判断：最近没测过，或者样本太少`] };
+  if (!s.numbers.length && !p?.now.shipped && !p?.before.shipped) return { state: 'unknown', why: ['14 天内没有交付任何东西，也还没有上限'] };
   return { state: 'good', why: [] };
 }
 

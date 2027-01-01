@@ -59,7 +59,7 @@ test('Antigravity: an answer the person stopped counts as stopped, although it r
   const last = () => { const t = chatOf(id).turns[0]; return [t.running, t.stopped, t.error, t.fault]; };
   assert.deepEqual(last(), [false, false, 'interrupted', 'interrupted']);
   fs.writeFileSync(path.join(dir, '1.stop'), '');
-  assert.deepEqual(last(), [false, true, 'You stopped it', 'interrupted']);
+  assert.deepEqual(last(), [false, true, '你停下了它', 'interrupted']);
 });
 
 test('what is left becomes what is used, and other models keep their own limit', () => {

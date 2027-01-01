@@ -34,7 +34,7 @@ function lines(a, w, { on, busy, state, plan, soon, now, grow, may }) {
 }
 
 /** A sign-in that is on this computer already, offered with one key. */
-const offered = ({ held, on }) => ({ title: 'Found on this computer', tone: 'pink', lines: (w) => ['', `${mark(held.agent)} ${bold(cut(`${called({ agent: held.agent })[0]} ${held.name}`, w - 2))}`, dim(cut(`  ${[held.who, held.plan].filter(Boolean).join(' · ')}`, w)), '', `  ${on ? pill('Enter', 'pink') : dim('Enter')} ${on ? bold('adds it') : dim('adds it')}`, '', dim(cut('No new sign-in. It stays where it is.', w))].map((l) => (on ? `${HERE}${HERE}${l}` : l)) });
+const offered = ({ held, on }) => ({ title: '这台电脑上已找到', tone: 'pink', lines: (w) => ['', `${mark(held.agent)} ${bold(cut(`${called({ agent: held.agent })[0]} ${held.name}`, w - 2))}`, dim(cut(`  ${[held.who, held.plan].filter(Boolean).join(' · ')}`, w)), '', `  ${on ? pill('Enter', 'pink') : dim('Enter')} ${on ? bold('添加它') : dim('添加它')}`, '', dim(cut('不必再登录一次。它留在它原来的位置。', w))].map((l) => (on ? `${HERE}${HERE}${l}` : l)) });
 
 /** Every account as a card. `facts` gives what the page knows of one: whether it is chosen, busy or waiting for an answer. */
 export function accountCards(accounts, width, facts, found) {

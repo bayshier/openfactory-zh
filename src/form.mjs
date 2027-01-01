@@ -13,24 +13,24 @@ const free = (r) => !r || r.free;
 const fits = (r) => free(r) && !r?.preset;
 const pickOf = (names, room) => names.map((n) => ({ value: n, label: room[n]?.label ?? n, does: room[n]?.says ?? '' }));
 /** One more account: which agent, and what the person calls it. */
-export const newAccountForm = (kinds, ready = {}) => ({ kind: 'account', title: 'Another account', send: 'Sign in', quick: true, on: 0, blocked: !kinds.length, ready, fields: [choice('agent', 'Which AI', kinds), { ...text('name', 'Its name here', 'Like work, or claude-2.'), value: ready[kinds[0]?.value] ?? '' }],
-  says: kinds.length ? ['Its own sign-in opens right here. OpenFactory never sees your password.', 'Check that your plan allows several accounts.'] : ['Nothing is here yet that can hold a second account. Press esc, and choose an AI to install.'] });
+export const newAccountForm = (kinds, ready = {}) => ({ kind: 'account', title: '再加一个账号', send: '登录', quick: true, on: 0, blocked: !kinds.length, ready, fields: [choice('agent', '哪个 AI', kinds), { ...text('name', '在这里叫什么名字', '比如 work，或 claude-2。'), value: ready[kinds[0]?.value] ?? '' }],
+  says: kinds.length ? ['它自己的登录窗口会在这里打开。OpenFactory 从来看不到你的密码。', '先确认你的套餐允许好几个账号。'] : ['这里还没有能装下第二个账号的东西。按 esc，选一个要安装的 AI。'] });
 /** Another name for an account that is here. */
-export const labelForm = (a, says) => ({ kind: 'label', of: a.name, title: `What do you call ${says}?`, send: 'Keep it', quick: true, on: 0, fields: [{ ...text('label', 'Its name here', 'Like work or private. Empty means: the name it had.'), value: a.label ?? '' }], says: ['Only the name you see changes. Its sign-in, its chats and what it used stay with it.'] });
+export const labelForm = (a, says) => ({ kind: 'label', of: a.name, title: `你叫 ${says} 什么？`, send: '保留它', quick: true, on: 0, fields: [{ ...text('label', '在这里叫什么名字', '比如 work 或 private。留空表示：用它原来的名字。'), value: a.label ?? '' }], says: ['只有你看到的名字会变。它的登录、它的对话和它用过的都跟着它。'] });
 /** One of the settings that is typed or chosen. */
-export const setForm = (key, { accounts, now, models = [], of }) => ({ kind: 'set', key, of, quick: true, on: 0, send: 'Keep it', ...{
-  account: { title: 'Which account do new chats start with?', fields: [choice('value', 'Account', [{ value: null, label: 'The first one with room' }, ...accounts], accounts.findIndex((a) => a.value === now) + 1)], says: [] },
-  model: { title: 'On which model?', fields: [{ ...text('value', 'Its exact name', 'Empty means: as that account is set.'), value: now ?? '' }], says: models.length ? [`Some it knows: ${models.slice(0, 6).join(', ')}`] : [] },
-  folder: { title: 'Where do chats work when you are outside a project?', fields: [{ ...text('value', 'Folder', 'Empty means: where you are, after a second Enter.'), value: now ?? '' }], says: [] },
+export const setForm = (key, { accounts, now, models = [], of }) => ({ kind: 'set', key, of, quick: true, on: 0, send: '保留它', ...{
+  account: { title: '新对话默认用哪个账号开始？', fields: [choice('value', '账号', [{ value: null, label: '第一个有余量的' }, ...accounts], accounts.findIndex((a) => a.value === now) + 1)], says: [] },
+  model: { title: '用哪个模型？', fields: [{ ...text('value', '它的准确名字', '留空表示：按那个账号的设置。'), value: now ?? '' }], says: models.length ? [`它知道的有几个：${models.slice(0, 6).join(', ')}`] : [] },
+  folder: { title: '在项目之外时，对话在哪里工作？', fields: [{ ...text('value', '文件夹', '留空表示：你所在的这里，再按一次 Enter。'), value: now ?? '' }], says: [] },
 }[key] });
 /** A preset: an account and a model by one name. */
-export const presetForm = ({ accounts, preset, models = {} }) => ({ kind: 'preset', was: preset?.name, quick: true, title: preset ? `The preset ${preset.name}` : 'A new preset', send: 'Keep it', on: 0, models, blocked: !accounts.length,
-  fields: [{ ...text('name', 'Name', 'Like plan, build or quick.'), value: preset?.name ?? '' }, choice('account', 'Account', accounts, accounts.findIndex((a) => a.value === preset?.account)), { ...text('model', 'Model, by its exact name', 'Empty means: as that account is set.'), value: preset?.model ?? '' }], says: accounts.length ? [] : ['Connect an account first. Press a for the accounts.'] });
+export const presetForm = ({ accounts, preset, models = {} }) => ({ kind: 'preset', was: preset?.name, quick: true, title: preset ? `预设 ${preset.name}` : '新建一个预设', send: '保留它', on: 0, models, blocked: !accounts.length,
+  fields: [{ ...text('name', '名字', '比如 plan、build 或 quick。'), value: preset?.name ?? '' }, choice('account', '账号', accounts, accounts.findIndex((a) => a.value === preset?.account)), { ...text('model', '模型，用它的准确名字', '留空表示：按那个账号的设置。'), value: preset?.model ?? '' }], says: accounts.length ? [] : ['先连接一个账号。按 a 到账号页。'] });
 
 // Only what that agent can be told as it opens.
-const chatFields = (chats, who, folder) => { const c = chats[valueOf({ fields: [who] }, 'account')] ?? {}; return [...(c.words || c.ask ? [text('words', 'What do you want to do?', 'Enter starts it. Leave it empty to open the app of the agent itself.')] : []), who, ...(c.model ? [...(c.models?.length ? [choice('model', 'Which model', [{ value: null, label: 'As that account is set' }, ...c.models.map((m) => ({ value: m, label: m }))])] : []),
-  text('named', c.models?.length ? 'Or another model, by its exact name' : 'Which model, by its exact name', 'You can leave this empty.')] : []), ...(folder === undefined ? [] : [{ ...text('folder', 'In which folder', 'The folder of a project.'), value: folder }])]; };
-const some = (all) => (all?.length ? [`Some it knows: ${all.slice(0, 6).join(', ')}`] : []);
+const chatFields = (chats, who, folder) => { const c = chats[valueOf({ fields: [who] }, 'account')] ?? {}; return [...(c.words || c.ask ? [text('words', '你想做什么？', 'Enter 就开始。留空则打开那个 agent 自己的应用。')] : []), who, ...(c.model ? [...(c.models?.length ? [choice('model', '哪个模型', [{ value: null, label: '按那个账号的设置' }, ...c.models.map((m) => ({ value: m, label: m }))])] : []),
+  text('named', c.models?.length ? '或者换一个模型，用它的准确名字' : '哪个模型，用它的准确名字', '这里可以留空。')] : []), ...(folder === undefined ? [] : [{ ...text('folder', '在哪个文件夹', '一个项目的文件夹。'), value: folder }])]; };
+const some = (all) => (all?.length ? [`它知道的有几个：${all.slice(0, 6).join(', ')}`] : []);
 /** The form with the models the accounts listed by now. What was typed and chosen stays. */
 export function withModels(form, lists) {
   if (form.kind === 'set') return form.key === 'model' && lists[form.of] ? { ...form, says: some(lists[form.of]) } : form;
@@ -44,13 +44,13 @@ export function withModels(form, lists) {
 /** A chat with one agent: the account, the model and the first words. */
 export function newChat({ names, room = {}, chats, account, folder, words: begun, ours }) {
   const first = Math.max(0, account ? names.indexOf(account) : names.findIndex((n) => fits(room[n])));
-  return { kind: 'chat', title: 'New chat', send: 'Start it', on: 0, blocked: !names.length, chats, folder, ours, typed: begun ? { words: begun } : {}, fields: chatFields(chats, choice('account', 'With which account', pickOf(names, room), first), folder).map((f) => (f.id === 'words' && begun ? { ...f, value: begun } : f)),
-    says: names.length ? ['Claude Code and Codex answer right here. They can read, change and run things in this folder, with the permissions of that agent. Only in a project you trust. Without first words, or with another agent, its own app opens.'] : ['No agent was found here. Install Claude Code or Codex, or press a and add an account.'] };
+  return { kind: 'chat', title: '新对话', send: '开始它', on: 0, blocked: !names.length, chats, folder, ours, typed: begun ? { words: begun } : {}, fields: chatFields(chats, choice('account', '和哪个账号', pickOf(names, room), first), folder).map((f) => (f.id === 'words' && begun ? { ...f, value: begun } : f)),
+    says: names.length ? ['Claude Code 和 Codex 会直接在这里回答。它们能用那个 agent 的权限，在这个文件夹里读取、修改和运行东西。只在你信任的项目里。不写第一句话，或者换一个 agent，就会打开它自己的应用。'] : ['这里没有找到任何 agent。安装 Claude Code 或 Codex，或者按 a 添加一个账号。'] };
 }
 
 /** A factory in any folder. A folder that is not there yet becomes a new project. */
-export const newFactory = (folder) => ({ kind: 'factory', title: 'Set up a factory', send: 'Look at it', quick: true, on: 0, fields: [{ ...text('folder', 'The folder of your project', 'One that is not there yet is made.'), value: folder, offered: folder }],
-  says: ['A factory is a team of agents for one project: one builds, another reviews. You see what it adds before anything is written.'] });
+export const newFactory = (folder) => ({ kind: 'factory', title: '设置一个工厂', send: '先看一看', quick: true, on: 0, fields: [{ ...text('folder', '你的项目的文件夹', '还不存在的会被新建。'), value: folder, offered: folder }],
+  says: ['工厂就是一个项目的 agent 团队：一个构建，另一个审阅。在写入任何东西之前，你会看到它加了什么。'] });
 
 /** A new piece of work. `flows` are the workflows of the project, or `why` says why none can be followed. */
 const TEAM = [{ id: 'builder' }, { id: 'reviewer', reads: true }];
@@ -62,11 +62,11 @@ const byRole = (form, reads) => {
   const several = new Set(mine.map((r) => all[r.id])).size > 1;
   // Of several, one that nobody chose is settled only when the work starts, and no name goes along for it.
   const later = (r) => several && reads && !form.ai[r.id] && !v('builder') && !v('reader');
-  return { all, several, does: mine.map((r) => `${r.id}: ${later(r) ? 'whoever is free when it starts' : `${all[r.id]}${form.names.includes(all[r.id]) ? '' : ' (not here any more)'}`}`).join(' · ') };
+  return { all, several, does: mine.map((r) => `${r.id}: ${later(r) ? '开工时谁空闲就是谁' : `${all[r.id]}${form.names.includes(all[r.id]) ? '' : '（已经不在这里了）'}`}`).join(' · ') };
 };
 const saidAloud = (form) => ({ ...form, fields: form.fields.map((f) => (f.auto === undefined ? f : { ...f, options: f.options.map((o) => (o.value === null ? { ...o, does: byRole(form, f.auto).does } : o)) })) });
 export function newTask({ flows, why, names, loose, room = {}, ai = {}, team = TEAM }) {
-  const flow = [...flows.map((f) => ({ value: f.id, label: f.name, does: f.does })), { value: null, label: 'One agent, without a workflow', does: 'it builds, and stops' }];
+  const flow = [...flows.map((f) => ({ value: f.id, label: f.name, does: f.does })), { value: null, label: '一个 agent，不用工作流', does: '它自己构建，然后停下' }];
   // What was chosen for a role stands first, and then no name goes along.
   const set = (reads) => team.some((r) => !!r.reads === reads && names.includes(ai[r.id]));
   const taken = team.filter((r) => r.reads).map((r) => ai[r.id]);
@@ -78,12 +78,12 @@ export function newTask({ flows, why, names, loose, room = {}, ai = {}, team = T
   const other = second < 0 ? first : second;
   const who = (id, label, reads, at) => ({ ...choice(id, label, [...(set(reads) ? [{ value: null, label: 'As you set it for each role', does: '' }] : []), ...pickOf(names, room)], set(reads) ? 0 : at), ...(set(reads) ? { auto: reads } : {}) });
   const fit = names.filter((n) => fits(room[n]));
-  return saidAloud({ kind: 'new', names, able: fit.length ? fit : names.filter((n) => !room[n]?.preset), ai, team, title: 'Give work', send: 'Start', on: 0, fields: [text('task', 'What should be done?', 'In your own words. The agent gets exactly this.'), choice('flow', 'How', flow, flow.findIndex((f) => f.value === 'feature')), who('builder', 'Who builds', false, first), who('reader', 'Who reviews', true, other)],
-    says: [...(names.length ? [] : ['No agent was found here. Install Claude Code or Codex first, or list yours in workers.json.']), ...(why ? [`No workflow can be followed yet: ${why}.`] : []), ...(loose ? ['Your changes that are not committed are not part of it.'] : []),
-      'It works by itself, in a copy of its own, with the permissions of that agent. Only for a project you trust. Nothing is merged without you.'], blocked: !names.length });
+  return saidAloud({ kind: 'new', names, able: fit.length ? fit : names.filter((n) => !room[n]?.preset), ai, team, title: '派一份活', send: '开始', on: 0, fields: [text('task', '要做什么？', '用你自己的话。agent 拿到的就是这句。'), choice('flow', '怎么做', flow, flow.findIndex((f) => f.value === 'feature')), who('builder', '谁来构建', false, first), who('reader', '谁来审阅', true, other)],
+    says: [...(names.length ? [] : ['这里没有找到任何 agent。先安装 Claude Code 或 Codex，或者在 workers.json 里列出你自己的。']), ...(why ? [`现在还跟不了任何工作流：${why}。`] : []), ...(loose ? ['你还没有提交的改动不属于它。'] : []),
+      '它会在自己的一份副本里自行工作，用那个 agent 的权限。只用于你信任的项目。不经你同意，什么都不合并。'], blocked: !names.length });
 }
 /** Which AI works for a role from now on. */
-export const newRole = ({ role, name, names, now, room = {} }) => ({ kind: 'role', role, title: `Which AI works as ${name}?`, send: 'Keep it', on: 0, fields: [choice('who', name, [{ value: null, label: 'No fixed one', does: 'you choose when you give work' }, ...pickOf(names, room)], names.indexOf(now) + 1)], says: ['Only for this project, and only for you. A task that has begun stays with who works on it.'] });
+export const newRole = ({ role, name, names, now, room = {} }) => ({ kind: 'role', role, title: `以后谁来做 ${name}？`, send: '保留它', on: 0, fields: [choice('who', name, [{ value: null, label: '不固定是谁', does: '派活的时候你来定' }, ...pickOf(names, room)], names.indexOf(now) + 1)], says: ['只对这个项目，只对你。已经开工的任务，跟着正在做它的那个人。'] });
 /** The form behind a key on a task. */
 export function formOf(of, t, names, room = {}) {
   const who = pickOf(names, room);
@@ -94,12 +94,12 @@ export function formOf(of, t, names, room = {}) {
   const before = turns ? t.steps.findLast((s) => s.role !== 'person' && !!s.reads === !!of.reads)?.worker : undefined;
   const other = !turns ? -1 : names.includes(before) && free(room[before]) ? names.indexOf(before) : names.findIndex((n) => n !== t.worker && fits(room[n]));
   const next = other >= 0 ? other : same >= 0 && free(room[t.worker]) ? same : names.findIndex((n) => n !== t.worker && fits(room[n]));
-  if (of.kind === 'answer') return { ...of, title: t.ask ?? 'Answer', send: 'Send the answer', on: 0, says: ['The one who asked goes on, and everyone after sees what you decided.'], fields: [text('answer', 'Your answer')] };
-  if (of.kind === 'again') return { ...of, title: 'Go on', send: 'Go on', on: 0, says: ['It gets the same copy, and what was handed over so far.'], fields: [choice('who', 'Who goes on', who, next)], blocked: !names.length };
-  if (of.kind === 'talk') { const all = t.talks.filter((s) => names.includes(s.worker)); return { ...of, title: 'Talk to an agent of this task', send: 'Send', on: 0, blocked: !all.length, fields: [text('say', 'What do you want to say?', 'A question, or something it should change.'), choice('to', 'To', all.map((s) => ({ value: String(s.n), label: `${s.title}: ${s.worker}`, does: `it did this step as the ${s.role}, and remembers it` })))],
-    says: all.length ? ['It goes on in its own session, in the same copy. A question gets an answer, and the task stays where it stands. A change moves on from its step, so it is reviewed again where your workflow says so.'] : ['The account that did this is not here any more, and only that one has the session.'] }; }
+  if (of.kind === 'answer') return { ...of, title: t.ask ?? '回答', send: '发送回答', on: 0, says: ['提问的那个会接着做，之后的每个人都能看到你的决定。'], fields: [text('answer', '你的回答')] };
+  if (of.kind === 'again') return { ...of, title: '接着做', send: '接着做', on: 0, says: ['它拿到同一份副本，以及到目前为止交接过的一切。'], fields: [choice('who', '谁来接着做', who, next)], blocked: !names.length };
+  if (of.kind === 'talk') { const all = t.talks.filter((s) => names.includes(s.worker)); return { ...of, title: '和这个任务里的 agent 聊聊', send: '发送', on: 0, blocked: !all.length, fields: [text('say', '你想说什么？', '一个问题，或者要它改点什么。'), choice('to', '对谁', all.map((s) => ({ value: String(s.n), label: `${s.title}：${s.worker}`, does: `它作为 ${s.role} 做了这一步，还记得它` })))],
+    says: all.length ? ['它会在同一份副本里、它自己的会话里接着做。提问会得到回答，任务停在原处。改动会从它那一步继续，所以按你的工作流说的，它会再被审阅一遍。'] : ['做这一步的账号已经不在这里了，而只有它还有那个会话。'] }; }
   const ways = of.ways.map((id) => t.ways.find((w) => w.id === id)).filter(Boolean).map((w) => ({ value: w.id, label: w.title }));
-  return { ...of, title: of.back ? 'Send it back' : 'Where does it go now?', send: 'Send it on', on: 0, says: [], fields: [choice('next', 'To', ways, ways.findIndex((w) => w.value === of.first)), text('say', 'What the next one should know', 'You can leave this empty.')] };
+  return { ...of, title: of.back ? '把它退回' : '现在它去哪里？', send: '把它送下去', on: 0, says: [], fields: [choice('next', '去哪里', ways, ways.findIndex((w) => w.value === of.first)), text('say', '下一个要知道什么', '这里可以留空。')] };
 }
 
 // Who works, as it stands on the form. The command gets the name, so it never works out another one.

@@ -154,8 +154,8 @@ const TASKS_MS = 2000; // the tasks are small files, so they are read far more o
 const HELD_MS = 130; // a key that is held down repeats faster than this
 const STANDS_MS = 700; // so long the end of a page has to stand there before Enter starts anything: longer than a held key waits to repeat
 const WORK_MS = 3000; // what a task changed is read again this often while its page is open
-const GONE = 'It was cut off: its process is not there any more. So nothing was stopped';
-const CANT = 'It could not be stopped from here, so it may still run. Close it in the Task Manager';
+const GONE = '它被切断了：它的进程已经不在了。所以什么也没有被停下';
+const CANT = '从这里没法停下它，所以它可能还在运行。请在任务管理器里关掉它';
 const notStopped = (how) => (how === null ? CANT : GONE);
 const WHEEL_MS = 30; // so long an up waits, in case it is the wheel of a mouse
 const SLEPT_MS = 60_000; // no word from our own clock for so long means that the computer slept, or its clock was moved
@@ -307,7 +307,7 @@ export function show(factories, cli, { env = process.env, folder, view: first, f
         if (!['work', 'quiet'].includes(before) || before === e.kind || e.kind === 'work' || e.stopped || how === 'off' || (e.kind === 'done' && how !== 'all')) continue;
         if (!state.form && !state.find && !state.help && (e.chat ? state.view === 'chat' && state.chat === e.chat : state.open?.id === e.id)) continue;
         const name = `${e.n}.told-${e.kind}${e.kind === 'quiet' ? `-${e.at}` : ''}`;
-        if (e.chat ? tellOf(e.chat, name) : e.task && firstToTell(path.join(home(), 'runs', e.task), name)) stdout.write(callOf(`${((who) => ({ needs: `${who} needs you`, quiet: `No activity from ${who} for ${e.min} min`, done: `${who} has finished` })[e.kind])(called(e.who).filter(Boolean).join(' '))}: ${e.what}`, env));
+        if (e.chat ? tellOf(e.chat, name) : e.task && firstToTell(path.join(home(), 'runs', e.task), name)) stdout.write(callOf(`${((who) => ({ needs: `${who} 在等你`, quiet: `${who} 已经 ${e.min} 分钟没有动静`, done: `${who} 已经做完` })[e.kind])(called(e.who).filter(Boolean).join(' '))}: ${e.what}`, env));
       }
     };
     // Handing over is one fixed thing: which answer, to whom, with which words, on which model and with what permission is settled when the list opens,
@@ -317,16 +317,16 @@ export function show(factories, cli, { env = process.env, folder, view: first, f
       if (state.view !== 'chat') { const draft = drafts.get(id) ?? ''; state = settle({ ...state, view: 'chat', chat: id, at: 0, open: null, ...FRESH, draft, caret: draft.length }); drafts.delete(id); }
       const c = state.chats.find((x) => x.id === id);
       const list = others(c, state.accounts ?? accounts());
-      if (!c?.turns.length) throw new Error('Nothing was said here yet. Ctrl s takes another account');
-      if (!list.length) throw new Error('No other account here can go on with it. Press esc, then a, to add one');
+      if (!c?.turns.length) throw new Error('这里还没有说过任何东西。Ctrl s 换一个账号');
+      if (!list.length) throw new Error('这里没有别的账号能接着做它。按 esc，再按 a 添加一个');
       const t = c.turns.at(-1); const own = state.draft?.trim();
       state = { ...state, models: undefined, hand: { id: c.id, n: t.n, ended: t.done && !t.error, waits: c.waits.length, list, at: 0, own: !!own, text: own || 'Go on with this from where it stands. Look first at what is done already.' } };
     };
     // The answer as it is now, or why nothing can be handed over any more.
     const standing = ({ id, n, ended }) => {
       const t = chatOf(id).turns.at(-1);
-      if (t.n !== n) throw new Error('Something else was sent in this chat meanwhile, so nothing was handed over');
-      if (!ended && t.done && !t.error) throw new Error('It finished by itself meanwhile, so nothing was handed over');
+      if (t.n !== n) throw new Error('这期间这个对话里发送了别的东西，所以没有交接');
+      if (!ended && t.done && !t.error) throw new Error('这期间它已经自己结束了，所以没有交接');
       return t;
     };
     const works = (t) => t.running || t.lingers;
@@ -356,7 +356,7 @@ export function show(factories, cli, { env = process.env, folder, view: first, f
       if (!t) return;
       try {
         if (state.stopping) { const how = stopChat(c); if (!how) throw new Error(notStopped(how)); return; }
-        if (on) throw new Error('It did not stop, so nothing was handed over');
+        if (on) throw new Error('它没有停下来，所以没有交接');
         passOn(to);
       } catch (e) { giveBack(to); state = { ...state, stopping: undefined, note: clean(`${state.chat === to.id ? '' : `${c.title}: `}${e.message}`) }; }
     };
@@ -391,12 +391,12 @@ export function show(factories, cli, { env = process.env, folder, view: first, f
     const sent = (id, w) => say(id, { ...w, from: w.n });
     const say = (id, { account: name, text, model, alone, allow: rules, from, handed }) => {
       const a = (state.accounts ?? accounts()).find((x) => x.name === name);
-      if (!a) throw new Error(`There is no account called ${name} here`);
-      if (!canChat(a.agent)) throw new Error(`${a.title} can't answer inside the screen yet. Esc, and start a new chat to open it by itself`);
+      if (!a) throw new Error(`这里没有叫 ${name} 的账号`);
+      if (!canChat(a.agent)) throw new Error(`${a.title} 还不能在这个界面里回答。按 Esc，新建一个对话，让它自己打开`);
       const chat = chatOf(id); const at = chat.folder;
       const left = leaves(chat);
       send(id, a, text, { file: openWith(a, {}).file, model: model ?? '', alone: !!alone, allow: rules, from, handed, env: cleanEnv(fs.realpathSync.native(at), { own: true }) });
-      if (left) state = { ...state, note: `${state.chat === id ? '' : `${chat.title}: `}Something the last answer started may still run` };
+      if (left) state = { ...state, note: `${state.chat === id ? '' : `${chat.title}: `}上一个回答启动的某个东西可能还在运行` };
       seen.add(id); // begun here, so its end counts as seen, also when it comes before the first look
       readChats(true);
     };
@@ -442,11 +442,11 @@ export function show(factories, cli, { env = process.env, folder, view: first, f
       if (!c) return false;
       spent = true;
       const empty = () => { state = state.view === 'home' ? { ...state, wish: { ...state.wish, words: '', caret: 0 }, hit: undefined } : { ...state, draft: '', caret: 0, hit: undefined }; };
-      if (c.lacks) throw new Error(c.name === 'use' ? state.presets.length ? `Which preset? You have: ${state.presets.map((p) => p.name).join(', ')}` : 'You have no presets yet. Press , outside a text box to make one' : 'Which folder? Type its path after /folder');
+      if (c.lacks) throw new Error(c.name === 'use' ? state.presets.length ? `哪个预设？你有：${state.presets.map((p) => p.name).join('、')}` : '你还没有预设。在输入框之外按 , 就可以做一个' : '哪个文件夹？在 /folder 后面输入它的路径');
       const picked = c.name === 'account' && c.arg ? accountFor(c.arg, able()) : null;
-      if (c.name === 'account' && c.arg && !picked) throw new Error(`No account called ${c.arg} can answer now. You have: ${able().map((a) => a.label || a.name).join(', ')}`);
-      if (c.name === 'folder') { const at = folderFrom(c.arg, folderHere ?? home()); if (!fs.statSync(at, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`There is no folder ${clean(at)}`); state = { ...state, wish: { ...state.wish, folder: at } }; }
-      if (c.name === 'model' && c.arg.startsWith('-')) throw new Error('A model has a name, not an option');
+      if (c.name === 'account' && c.arg && !picked) throw new Error(`没有叫 ${c.arg} 的账号现在能回答。你有：${able().map((a) => a.label || a.name).join('、')}`);
+      if (c.name === 'folder') { const at = folderFrom(c.arg, folderHere ?? home()); if (!fs.statSync(at, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`没有 ${clean(at)} 这个文件夹`); state = { ...state, wish: { ...state.wish, folder: at } }; }
+      if (c.name === 'model' && c.arg.startsWith('-')) throw new Error('模型是一个名字，不是一个选项');
       if (c.name === 'use') presetFor(c.arg, state.accounts ?? accounts(), state.presets);
       empty(); // first, so the choice is for what stands there without it
       if (c.name === 'use') use(c.arg);
@@ -456,7 +456,7 @@ export function show(factories, cli, { env = process.env, folder, view: first, f
       if (c.name === 'model') { if (!c.arg || /\s/.test(c.arg)) openModels(c.arg); else if (state.view === 'home') state = { ...state, wish: { ...state.wish, account: wishOf(look()).account?.name, model: c.arg, preset: undefined } }; else if (!store({ model: c.arg })) state = { ...state, model: c.arg }; }
       // The rest does what its key does, or goes to its page.
       const by = { handover: 'ctrl-g', auto: 'shift-tab', stop: 'ctrl-x', menu: 'ctrl-b', who: 'ctrl-t', delete: 'ctrl-d' }[c.name];
-      if (c.name === 'auto' && !talkingTo(state).free.can) throw new Error('This agent has no way to work by itself in here. Its own settings decide what it may do');
+      if (c.name === 'auto' && !talkingTo(state).free.can) throw new Error('这个 agent 在这里没有办法自行工作。它能做什么由它自己的设置决定');
       if (by && state.view === 'chat') typed(undefined, undefined, by, false); else if (by) toDoing();
       if (c.name === 'steps') state = { ...state, steps: !state.steps };
       if (['chats', 'usage', 'accounts', 'settings', 'factories'].includes(c.name)) goTo(c.name === 'factories' ? undefined : c.name);
@@ -465,7 +465,7 @@ export function show(factories, cli, { env = process.env, folder, view: first, f
       return true;
     };
     const next = () => { const now0 = state.view === 'home' ? wishOf(look()).account?.name : talkingTo(state).turns.of?.name; const all = able().map((a) => a.name); if (all.length) turnTo({ account: after(all, now0) }); };
-    const nextPreset = () => { if (!state.presets.length) throw new Error('You have no presets yet. Make one under Settings'); const { of, model } = state.view === 'home' ? {} : talkingTo(state).turns; const now0 = state.view === 'home' ? state.wish.preset : state.presets.find((p) => p.account === of?.name && p.model === (model ?? ''))?.name; use(after(state.presets.map((p) => p.name), now0)); };
+    const nextPreset = () => { if (!state.presets.length) throw new Error('你还没有预设。在设置里做一个'); const { of, model } = state.view === 'home' ? {} : talkingTo(state).turns; const now0 = state.view === 'home' ? state.wish.preset : state.presets.find((p) => p.account === of?.name && p.model === (model ?? ''))?.name; use(after(state.presets.map((p) => p.name), now0)); };
     /** The keys of a list under a text: the models, or what fits after a slash. True when the key was for it. */
     const inList = (char, key, k, quick, place) => {
       if (state.models) {
@@ -505,12 +505,12 @@ export function show(factories, cli, { env = process.env, folder, view: first, f
           if (heldNow || !words.trim() || command(words)) break;
           const now0 = shown();
           // With nobody signed in there is one way on: the page that signs in. What was written stays.
-          if (!now0.wants && !(state.accounts ?? []).some((a) => !['out', 'gone'].includes(a.state))) { state = settle({ ...state, ...FRESH, view: 'accounts', meet: true, side: false, open: null, at: 0, line: 0, on: undefined, note: '· Connect one of these first. What you wrote stays in the box' }); return draw(); }
-          if (!now0.account) return wrong(now0.wants ? `${now0.wants} is not here any more. Ctrl s takes another account` : 'Connect an AI first. Press esc, then a');
-          if (['out', 'gone'].includes(now0.account.state)) return wrong(`${called(now0.account).filter(Boolean).join(' ')} is not signed in. Ctrl s takes another account`);
+          if (!now0.wants && !(state.accounts ?? []).some((a) => !['out', 'gone'].includes(a.state))) { state = settle({ ...state, ...FRESH, view: 'accounts', meet: true, side: false, open: null, at: 0, line: 0, on: undefined, note: '· 先连接下面其中一个。你写下的会留在框里' }); return draw(); }
+          if (!now0.account) return wrong(now0.wants ? `${now0.wants} 已经不在这台电脑上了。Ctrl s 换一个账号` : '先连接一个 AI。按 esc，再按 a');
+          if (['out', 'gone'].includes(now0.account.state)) return wrong(`${called(now0.account).filter(Boolean).join(' ')} 没有登录。Ctrl s 换一个账号`);
           const cwd = now0.folder;
-          if (!cwd || !fs.statSync(cwd, { throwIfNoEntry: false })?.isDirectory()) return wrong(`There is no folder ${clean(cwd ?? '')}. Type /folder and the path of a project`);
-          if (tooWide(cwd) && sure !== cwd) { wrong('This is your whole home folder or disk, so the agent could change anything in it. Enter again starts there, or type /folder and the path of a project'); state = { ...state, sureWide: cwd }; return draw(); }
+          if (!cwd || !fs.statSync(cwd, { throwIfNoEntry: false })?.isDirectory()) return wrong(`没有 ${clean(cwd ?? '')} 这个文件夹。输入 /folder 加上一个项目的路径`);
+          if (tooWide(cwd) && sure !== cwd) { wrong('这是你的整个主文件夹或整个磁盘，agent 可以改动里面的任何东西。再按一次 Enter 就从这里开始，或者输入 /folder 加上一个项目的路径'); state = { ...state, sureWide: cwd }; return draw(); }
           startChat({ name: now0.account.name, model: now0.model, words: words.trim(), cwd });
           if (!state.note) state = { ...state, wish: { account: wish.account, model: wish.model, preset: wish.preset } };
           break;
@@ -558,7 +558,7 @@ export function show(factories, cli, { env = process.env, folder, view: first, f
         case 'delete': if (sure) drop(state.chat); else state = { ...state, sure: true }; break;
         case 'alone': if (free.can && !quick) { if (!free.stored || !store({ alone: !free.alone }) || apart) state = { ...state, alone: { ...state.alone, [free.of.name]: !free.alone } }; } break;
         case 'leave': state = settle({ ...state, view: 'chats', chat: undefined, model: undefined, open: null, note: undefined, on: `chat:${state.chat}` }); break;
-        case 'fold': if (hasSide(dims().width)) state = { ...state, menu: !state.menu }; else state = { ...state, note: 'The menu needs a window of 100 letters or more. /chats, /accounts and /factories lead there too' }; break;
+        case 'fold': if (hasSide(dims().width)) state = { ...state, menu: !state.menu }; else state = { ...state, note: '菜单需要一个至少 100 列的窗口。/chats、/accounts 和 /factories 也能到那里去' }; break;
         case 'menu': if (!draft && hasSide(dims().width)) state = { ...state, side: true }; else wrote(edit({ text: draft, caret }, '', k)); break;
         case 'earlier':
           if (quick) { scroll(1); break; }
@@ -584,12 +584,12 @@ export function show(factories, cli, { env = process.env, folder, view: first, f
         case 'send':
           if (quick || key?.shift) { wrote(put({ text: draft, caret }, '\n')); break; }
           if (!c || heldNow) break;
-          if (state.stopping?.id === c.id) { state = { ...state, note: 'It is handed over in a moment. What you write stays here until then' }; break; }
+          if (state.stopping?.id === c.id) { state = { ...state, note: '马上就会交接出去。在那之前你写的会留在这里' }; break; }
           if (!draft.trim()) { const w = shown().waits[0]; if (!c.running && w) { try { if (sendWait(c.id, w, (x) => sent(c.id, x))) state = { ...state, ...FRESH, alone: without(w.account) }; } finally { readChats(true); } } break; }
           if (command(draft)) break;
           {
             const now0 = shown();
-            if (!now0.account) throw new Error('This account is not here any more. /account picks another');
+            if (!now0.account) throw new Error('这个账号已经不在这里了。/account 换一个');
             const m = { text: draft.trim(), account: now0.account.name, model: now0.model, alone: now0.alone };
             if (c.running) waitIn(c.id, m); else say(c.id, m);
             state = { ...state, ...FRESH, alone: without(m.account) };
@@ -619,21 +619,21 @@ export function show(factories, cli, { env = process.env, folder, view: first, f
         if (left) return;
         // One more account is there once it is signed in. A sign-in that was left leaves nothing behind.
         try {
-          if (['out', 'gone'].includes(now0.state)) { leaveAccount(a); if (signing === a.name) signing = null; state = { ...state, note: `${who} was not added: its sign-in was closed or did not work. You can try again` }; } else keepAccount(a);
-        } catch (e) { state = { ...state, note: `${who} could not be kept: ${clean(e.message)}` }; }
+          if (['out', 'gone'].includes(now0.state)) { leaveAccount(a); if (signing === a.name) signing = null; state = { ...state, note: `${who} 没有被添加：它的登录窗口被关掉了，或者没有成功。你可以再试一次` }; } else keepAccount(a);
+        } catch (e) { state = { ...state, note: `${who} 没能保存下来：${clean(e.message)}` }; }
         look0(); return draw();
       });
       signing = a.name;
       try { openWith(a, { signIn: true }); } catch (e) { if (isNew) leaveAccount(a); throw e; }
       past();
-      lend({ ...openWith(a, { signIn: true }), folder: home(), tell: `${a.title} signs you in here, in its own way. Ctrl c brings you back to OpenFactory.`, after: () => { state = { ...state, note: `· Looking whether ${who} is signed in …`, on: isNew ? state.on : `account:${a.name}` }; if (isNew) askAccount(a).then(came, () => came(a)); else look0(); } });
+      lend({ ...openWith(a, { signIn: true }), folder: home(), tell: `${a.title} 会用它自己的方式在这里让你登录。Ctrl c 会把你带回 OpenFactory。`, after: () => { state = { ...state, note: `· 正在查看 ${who} 是否已登录 …`, on: isNew ? state.on : `account:${a.name}` }; if (isNew) askAccount(a).then(came, () => came(a)); else look0(); } });
     };
     // Whether it is here now is looked up, whatever its installer said.
-    const install = (m) => lend({ ...installWith(m), tell: `${m.title} is installed here by its own installer. Ctrl c stops it.\n\n  ${m.install}`, after: (how) => {
+    const install = (m) => lend({ ...installWith(m), tell: `${m.title} 会由它自己的安装器安装在这里。Ctrl c 可以停下它。\n\n  ${m.install}`, after: (how) => {
       lastKey = Date.now(); // the Enter that ended the installer may still be held down
       const has = missing(); const here = !has.some((x) => x.agent === m.agent);
-      state = settle({ ...state, missing: has, ...(here ? { open: null } : {}), note: here ? `· ${m.title} is installed` : /could not start/.test(how ?? '') ? how : how ? `${m.title} was not installed: its installer stopped or did not work. Press Enter to try again` : `The installer of ${m.title} is through, but this terminal does not find it yet. Open a new terminal window and start openfactory there` });
-      if (here) { asking = false; readAccounts(); const row = (state.accounts ?? []).find((a) => a.agent === m.agent); state = settle({ ...state, ...(row ? { on: `account:${row.name}` } : { note: `${m.title} is installed. Your own list of workers, workers.json, does not name it, so add it there` }) }); } // it is in the list only now
+      state = settle({ ...state, missing: has, ...(here ? { open: null } : {}), note: here ? `· ${m.title} 已安装` : /could not start/.test(how ?? '') ? how : how ? `${m.title} 没有安装成功：它的安装器停下了，或者没有起作用。按 Enter 再试一次` : `${m.title} 的安装器已经跑完了，但这个终端还找不到它。请开一个新的终端窗口，在那里启动 openfactory` });
+      if (here) { asking = false; readAccounts(); const row = (state.accounts ?? []).find((a) => a.agent === m.agent); state = settle({ ...state, ...(row ? { on: `account:${row.name}` } : { note: `${m.title} 已安装。你自己的 worker 清单 workers.json 没有写到它，所以把它加进去` }) }); } // it is in the list only now
     } });
     // One whose screen ended before it knew what came of it is asked again now.
     const settleOld = () => { for (const a of unsettled()) askAccount(a).then((x) => { if (left || x.state === 'gone') return; if (x.state === 'out') leaveAccount(a); else { keepAccount(a); asking = false; readAccounts(); } }).catch(() => {}); }; // the next start looks once more
@@ -641,7 +641,7 @@ export function show(factories, cli, { env = process.env, folder, view: first, f
       if (signing !== a.name || a.state === 'asking') return;
       signing = null;
       const who = called(a).filter(Boolean).join(' ');
-      state = { ...state, note: a.state === 'in' ? `· ${who} is ready` : a.state === 'unknown' ? undefined : a.state === 'late' ? `${who} did not say in time whether it is signed in. Press r to look again` : `${who} is not signed in: its sign-in was closed or did not work. Press Enter to try again` };
+      state = { ...state, note: a.state === 'in' ? `· ${who} 已就绪` : a.state === 'unknown' ? undefined : a.state === 'late' ? `${who} 没有及时说明它是否已登录。按 r 再看一遍` : `${who} 没有登录：它的登录窗口被关掉了，或者没有成功。按 Enter 再试一次` };
       if (a.state === 'in' || a.state === 'unknown') state = { ...state, on: state.meet ? 'continue' : state.on };
     };
     const wrong = (words) => { state = { ...state, note: words, from: 0, paged: false, sent: undefined, expect: undefined }; draw(); };
@@ -705,7 +705,7 @@ export function show(factories, cli, { env = process.env, folder, view: first, f
       const now0 = missing();
       const came = state.missing.find((m) => !now0.some((x) => x.agent === m.agent));
       if (!came && now0.length === state.missing.length) return;
-      state = { ...state, missing: now0, ...(came ? { note: `· ${came.title} is here now`, on: undefined, ...(state.open?.missing?.agent === came.agent ? { open: null } : {}) } : {}) };
+      state = { ...state, missing: now0, ...(came ? { note: `· ${came.title} 现在在这里了`, on: undefined, ...(state.open?.missing?.agent === came.agent ? { open: null } : {}) } : {}) };
       asking = false; readAccounts();
     };
     const names = (at) => { try { return withPresets(workers(AGENTS, at.folder)).map((w) => w.name); } catch (e) { wrong(clean(e.message)); return []; } };
@@ -855,9 +855,9 @@ export function show(factories, cli, { env = process.env, folder, view: first, f
         state = { ...state, paged: false, from: 0, form: args || !form.kind ? undefined : form };
         if (args && form.kind === 'chat') {
           const [name, model, words, at] = args;
-          if (!at) { state = { ...state, form: { ...was, missing: 'folder', on: was.fields.findIndex((x) => x.id === 'folder') } }; return wrong('Name a folder first'); }
+          if (!at) { state = { ...state, form: { ...was, missing: 'folder', on: was.fields.findIndex((x) => x.id === 'folder') } }; return wrong('先说出一个文件夹'); }
           const cwd = folderFrom(at, folderHere ?? home());
-          if (!fs.statSync(cwd, { throwIfNoEntry: false })?.isDirectory()) { state = { ...state, form: was }; return wrong(`There is no folder ${clean(cwd)}`); }
+          if (!fs.statSync(cwd, { throwIfNoEntry: false })?.isDirectory()) { state = { ...state, form: was }; return wrong(`没有 ${clean(cwd)} 这个文件夹`); }
           try { startChat({ name, model, words: words?.trim(), cwd, more: was.ours && words.trim() === was.typed?.words && cwd === was.folder ? { allow: OURS(version()) } : {} }); } catch (e) { state = { ...state, form: was }; wrong(clean(e.message)); }
           return draw();
         }
@@ -887,9 +887,9 @@ export function show(factories, cli, { env = process.env, folder, view: first, f
             if (form.kind === 'preset') keepPreset(args[0], { was: args[1], taken: (state.accounts ?? accounts()).map((a) => a.name) }); else {
               const [key0, typed0] = args;
               const at = key0 === 'folder' && typed0 ? folderFrom(typed0, folderHere ?? home()) : null;
-              if (at && !fs.statSync(at, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`There is no folder ${clean(at)}`);
-              if (at && tooWide(at)) throw new Error('This is your whole home folder or disk. Name the folder of one project');
-              if (key0 === 'model' && typed0?.startsWith('-')) throw new Error('A model has a name, not an option');
+              if (at && !fs.statSync(at, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`没有 ${clean(at)} 这个文件夹`);
+              if (at && tooWide(at)) throw new Error('这是你的整个主文件夹或整个磁盘。说出某一个项目的文件夹');
+              if (key0 === 'model' && typed0?.startsWith('-')) throw new Error('模型是一个名字，不是一个选项');
               if (key0 === 'account' && typed0 !== state.set.account) set('model', null); // the model belonged to the one before
               set(key0, at ?? typed0);
             }
@@ -903,10 +903,10 @@ export function show(factories, cli, { env = process.env, folder, view: first, f
           if (was.stamp && form.task && state.open?.id === `task:${form.task}`) {
             readWork(load(form.task));
             const { stamp } = state.changed;
-            if (stamp !== was.stamp) { state = { ...state, form: { ...was, stamp } }; return wrong('Files changed since you opened this, so nothing was sent. Esc goes back to look, Enter sends it as it is now'); }
+            if (stamp !== was.stamp) { state = { ...state, form: { ...was, stamp } }; return wrong('你打开这里之后文件又改了，所以没有发送任何东西。Esc 回去看，Enter 就按现在这样发送'); }
           }
           // An answer is for the question the person read, and not for one that came meanwhile.
-          if (['answer', 'go'].includes(form.kind) && form.n !== undefined && (stepsOf(load(form.task).steps).at(-1)?.n ?? 0) !== form.n) { tasksAt = 0; return wrong('This was answered or went on in another window meanwhile, so nothing was sent. This is how it stands now'); }
+          if (['answer', 'go'].includes(form.kind) && form.n !== undefined && (stepsOf(load(form.task).steps).at(-1)?.n ?? 0) !== form.n) { tasksAt = 0; return wrong('这期间它在另一个窗口里被回答或继续过了，所以没有发送任何东西。这是它现在的样子'); }
           if (form.kind === 'role') { try { choose(at.folder, ...args); } catch (e) { return wrong(clean(e.message)); } state = settle({ ...state, status: { ...state.status, [at.folder]: { ...state.status[at.folder], ai: chosenFor(at.folder) } } }); return draw(); }
           state = { ...state, note: undefined, ...(form.kind === 'new' ? { open: null, tab: TABS.indexOf('Work'), expect: { folder: at.folder, known: list().map((t) => t.id) } } : { sent: { id: `task:${form.task}`, steps: load(form.task).steps.length, says: 'It goes on …' } }) };
           if (!begin(args, at)) state = { ...state, form: was };
@@ -925,7 +925,7 @@ export function show(factories, cli, { env = process.env, folder, view: first, f
           state = { ...state, find: undefined, open: null, side: false, paged: false, from: 0, sure: undefined, note: undefined };
           if (it.to?.view === 'chat' && was0.view === 'chat' && it.to.chat === was0.chat) return draw();
           if (it.act?.help) { state = { ...state, help: 'page' }; return draw(); }
-          if (it.act?.update) { if (unsent()) return wrong('What you wrote is not sent yet. Send it or delete it first, then update'); state = { ...state, quit: 'update' }; return leave(); }
+          if (it.act?.update) { if (unsent()) return wrong('你写下的还没有发送出去。先发送它或删掉它，然后再更新'); state = { ...state, quit: 'update' }; return leave(); }
           if (it.act?.use || it.act?.go) { const { go: to = { view: 'home' } } = it.act; state = settle({ ...state, line: 0, at: 0, on: undefined, writing: true, meet: undefined, ...FRESH, chat: undefined, ...to, wish: { ...state.wish, ...to.wish } }); if (it.act.use) try { use(it.act.use); } catch (e) { return wrong(clean(e.message)); } if (to.view === 'accounts') readAccounts(); return draw(); }
           if (it.act) { try { state = { ...state, form: formFor(it.act.form, state.factories[state.at - 1]) }; } catch (e) { return wrong(clean(e.message)); } } else state = settle({ ...state, line: 0, ...it.to, tab: Math.max(0, TABS.indexOf(it.to.tab)) }, !!it.to.on);
           if (it.to?.view === 'accounts') readAccounts();
@@ -959,18 +959,18 @@ export function show(factories, cli, { env = process.env, folder, view: first, f
         const done = []; let why = '';
         for (const f of act.take) try { done.push(addHeld(f)); } catch (e) { why = clean(e.message); }
         asking = false; readAccounts();
-        state = settle({ ...state, on: done.length ? `account:${done[0]}` : state.on, note: done.length ? `· ${done.length === 1 ? `${done[0]} is added` : `${done.length} accounts are added`}. Nobody has to sign in again` : state.note });
+        state = settle({ ...state, on: done.length ? `account:${done[0]}` : state.on, note: done.length ? `· ${done.length === 1 ? `已添加 ${done[0]}` : `已添加 ${done.length} 个账号`}。没有人需要再登录一次` : state.note });
         return why ? wrong(why) : draw();
       }
       // An Enter that is only held down, or comes right after the one before it, has read nothing.
-      if (act?.install) { if (!pasted && Date.now() - lastKey >= STANDS_MS) return install(act.install); state = { ...state, note: 'Read the line first, then press Enter once more' }; return draw(); }
+      if (act?.install) { if (!pasted && Date.now() - lastKey >= STANDS_MS) return install(act.install); state = { ...state, note: '先读一读那一行，然后再按一次 Enter' }; return draw(); }
       if (act?.signIn || act?.another) {
         try { return act.signIn ? signIn(state.accounts.find((x) => x.name === act.signIn)) : signIn(newAccount(act.another, readyName(act.another, brandName(act.another)), { later: true }), true); } catch (e) { return wrong(clean(e.message)); }
       }
       if (act?.note) return wrong(act.note);
       if (act?.allow) {
         const on = allowed().includes(act.allow);
-        try { const first = letStandIn([act.allow], [act.allow], !on); state = settle({ ...state, ...kept(), note: `· ${act.allow} ${on ? 'does not stand in any more. A step it does now goes to its end' : `may stand in now, in every project, when the worker of a place has no room${first ? `. ${TERMS}` : ''}`}` }); } catch (e) { return wrong(clean(e.message)); }
+        try { const first = letStandIn([act.allow], [act.allow], !on); state = settle({ ...state, ...kept(), note: `· ${act.allow} ${on ? '不再代为顶上了。它正在做的这一步会走到它的结尾' : `现在可以代为顶上了，在每个项目里，当某个地方的 worker 没有余量时${first ? `. ${TERMS}` : ''}`}` }); } catch (e) { return wrong(clean(e.message)); }
       }
       if (act?.toggle) { set(act.toggle, state.set[act.toggle] === false); state = { ...state, ...kept() }; }
       if (act?.turn) { set(act.turn, turnedOn(state.set, act.turn)); state = { ...state, ...kept() }; }

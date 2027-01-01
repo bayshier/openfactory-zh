@@ -77,11 +77,11 @@ test('an open line says what it is, why it matters and what to do, and shows the
     return screen({ ...state, open: choices(state)[line] }).map((l) => l.trim()).join('\n');
   };
   const helpers = [{ name: 'Claude Code', file: '/x' }];
-  assert.match(at(4, 0, { helpers }), /The instructions are true[^]*Why it matters[^]*Says to run a command that is gone[^]*In AGENTS\.md[^]*What your agent is told[^]*show\s+me\s+the\s+change[^]*\[1\] {2}Fix it with Claude Code/);
-  assert.match(at(4, 0), /Give these words to your agent/);
-  assert.doesNotMatch(at(4, 1, { helpers }), /What your agent is told/);
-  assert.match(at(3, 0, { helpers }), /9 min\. The limit is at most 5 min[^]*Change\s+nothing\s+before\s+I\s+say\s+yes[^]*Look into it with/);
-  assert.match(at(2, 0, { helpers }), /Which name\?[^]*lead[^]*Two are free[^]*Do\s+nothing\s+before\s+I\s+answer[^]*Talk it through with/);
+  assert.match(at(4, 0, { helpers }), /The instructions are true[^]*为什么重要[^]*Says to run a command that is gone[^]*在 AGENTS\.md[^]*你的 agent 会被告知什么[^]*show\s+me\s+the\s+change[^]*\[1\] {2}修好它，用 Claude Code/);
+  assert.match(at(4, 0), /把这些话交给你的 agent/);
+  assert.doesNotMatch(at(4, 1, { helpers }), /你的 agent 会被告知什么/);
+  assert.match(at(3, 0, { helpers }), /9 min。上限是 至多 5 min[^]*Change\s+nothing\s+before\s+I\s+say\s+yes[^]*查一查它/);
+  assert.match(at(2, 0, { helpers }), /Which name\?[^]*lead[^]*Two are free[^]*Do\s+nothing\s+before\s+I\s+answer[^]*把它聊清楚/);
   assert.doesNotMatch(at(2, 1, { helpers }), /Talk it through/);
   // Each reason on the Overview leads to the line it is about.
   const over = choices({ factories, at: 1, tab: 0, status: { '/one': s } }).filter((x) => x.id.startsWith('why:'));
@@ -169,7 +169,7 @@ test('the screen shows the chosen factory, and marks another one that needs a lo
   const two = { ...fine, needs: [{ who: 'lead', what: 'Which name?', since: '2026-12-25T11:00:00Z' }], working: [{ who: 'builder', what: 'fix the login', since: null }] };
   const out = screen({ at: 1, status: { '/one': fine, '/two': two } });
   assert.match(out.join('\n'), /▎ ■ One/);
-  assert.match(out.find((l) => l.includes('Two')), /Two +1 for you/);
+  assert.match(out.find((l) => l.includes('Two')), /Two +1 个等你/);
   assert.ok(!out.join('\n').includes('Which name?'));
   const other = screen({ at: 2, status: { '/one': fine, '/two': two } }).join('\n');
   assert.match(other, /! lead +Which name\? +1 h/);
@@ -183,9 +183,9 @@ test('what could not be read never looks fine', () => {
   assert.equal(verdict({ ...fine, error: 'gone' }).state, 'unknown');
   assert.equal(verdict(fine).state, 'unknown');
   const out = screen({ at: 1, status: { '/one': s } }).join('\n');
-  assert.match(out, /Needs a look[^]*Its own status command failed/);
-  assert.match(out, /\? Wait .*not measured/);
-  assert.match(screen({ at: 1, status: {} }).join('\n'), /Reading One …/);
+  assert.match(out, /需要看一眼[^]*Its own status command failed/);
+  assert.match(out, /\? Wait .*未测量/);
+  assert.match(screen({ at: 1, status: {} }).join('\n'), /正在读取 One …/);
 });
 
 test('no line is wider or the screen higher than the terminal, with long and wide words too', () => {
@@ -279,9 +279,9 @@ test('pace counts what landed, how long it took and what was a repair, this week
 test('the verdict gives its reasons, and shipping much less than the week before is one', () => {
   const flow = (a, b) => ({ ...fine, pace: { partial: false, now: { shipped: a, hours: 1 }, before: { shipped: b, hours: 1 } } });
   assert.deepEqual(verdict(flow(9, 10)), { state: 'good', why: [] });
-  assert.match(verdict(flow(4, 10)).why[0], /ships less: 4 changes in 7 days, 10/);
+  assert.match(verdict(flow(4, 10)).why[0], /它交付得更少了：7 天内 4 次改动，前一周 10/);
   assert.equal(verdict(flow(0, 3)).state, 'good');
-  assert.match(verdict({ ...flow(9, 10), needs: [{ what: 'x' }] }).why[0], /1 thing waits for you/);
+  assert.match(verdict({ ...flow(9, 10), needs: [{ what: 'x' }] }).why[0], /1 件事在等你/);
   assert.equal(bars([0, 1, null, 8]), '·▁ █');
   assert.deepEqual(statusNumber([1, null, 3]).trend, [1, null, 3]);
   assert.equal(statusNumber([1, 'x']).trend, undefined);
@@ -295,7 +295,7 @@ test('the opening and the first pages fit every window, and say the same without
       for (const l of lines) assert.ok(size(l) <= width, `${size(l)} wide in ${width}`);
     }
   }
-  assert.match(plain(opening({ factories }, 1, { width: 100, height: 40 }).join('\n')), /Made by Agently/);
+  assert.match(plain(opening({ factories }, 1, { width: 100, height: 40 }).join('\n')), /出自 Agently/);
   setDepth(24);
   const colour = screen({ at: 1, status: { '/one': fine } });
   setDepth(0);
@@ -303,7 +303,7 @@ test('the opening and the first pages fit every window, and say the same without
   assert.ok(colour.every((l) => size(l) === 110), 'each line fills its ground');
   assert.deepEqual(colour.map((l) => plain(l).trimEnd().replace(' ✓ Runs', '[✓ Runs')).length, without.length);
   assert.ok(!without.join('').includes('\x1b'));
-  assert.match(frame(first(), { width: 100, height: 40 }).join('\n'), /What do you want to do\?[^]*my-app[^]*Connect your AI/);
+  assert.match(frame(first(), { width: 100, height: 40 }).join('\n'), /你想做什么？[^]*my-app[^]*连接你的 AI/);
 });
 
 test('colours follow what the terminal says, and NO_COLOR wins', () => {
@@ -434,9 +434,9 @@ test('running factories come first, the others stand below, and the chosen one s
   assert.equal(arrange({ ...state, at: 0 }).at, 0);
   assert.deepEqual(arrange({ ...state, status: {} }).factories, factories);
   const out = screen({ ...next, at: 0 }).join('\n');
-  assert.ok(out.indexOf('Two') < out.indexOf('Not running now'));
-  assert.match(out, /Not running now[^]*One/);
-  assert.match(screen({ ...state, sure: true }).join('\n'), /x again takes this factory off the screen/);
+  assert.ok(out.indexOf('Two') < out.indexOf('现在没在运行'));
+  assert.match(out, /现在没在运行[^]*One/);
+  assert.match(screen({ ...state, sure: true }).join('\n'), /x 再按一次就把这个工厂从这个界面上移走/);
 });
 
 test('a broken limits file is said, and is not the same as none', async () => {
@@ -465,7 +465,7 @@ test('every page fits its window in colour, says first what could not be read, a
       for (const l of lines) assert.equal(size(l), width);
       assert.doesNotMatch(lines.join(''), /\ufffd|[\ud800-\udbff](?![\udc00-\udfff])/);
     }
-    for (const height of [18, 20, 22, 26]) assert.match(plain(frame(first({ view: 'accounts', meet: true }), { width: 100, height }).join('\n')), /enter[^]*q quit/, `the keys stay at ${height} lines`);
+    for (const height of [18, 20, 22, 26]) assert.match(plain(frame(first({ view: 'accounts', meet: true }), { width: 100, height }).join('\n')), /enter[^]*q 退出/, `the keys stay at ${height} lines`);
   } finally { setDepth(0); }
 });
 

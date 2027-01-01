@@ -77,7 +77,7 @@ test('tasks join what waits and who works, and an open one follows what happens'
   const later = settle({ ...open, status: { '/one': runs } });
   assert.deepEqual([later.open.id, later.open.acts.map((a) => a.key)], ['task:t1', ['s']]);
   for (const width of [60, 80, 124]) for (const l of frame({ ...later, now }, { width, height: 30 })) assert.ok(size(l) <= width);
-  assert.match(frame({ ...later, now }, { width: 124, height: 44 }).map(plain).join('\n'), /Asked: CSV\?[^]*› Build {2}you[^]*CSV[^]*· Review/);
+  assert.match(frame({ ...later, now }, { width: 124, height: 44 }).map(plain).join('\n'), /它问：CSV\?[^]*› Build {2}你[^]*CSV[^]*· Review/);
 });
 
 const type = (form, text) => [...text].reduce((f, c) => fill(f, c, c === ' ' ? 'space' : c), form);
@@ -114,8 +114,8 @@ test('a form becomes one of our commands, and pasted lines never send it', () =>
   assert.deepEqual([other.fields.map((f) => f.id), commandOf(other).args], [['account'], ['c', null, '']]);
   assert.equal(commandOf(fill(other, '', 'down')).args[2], 'settings=x');
   // A form shows on every page, also where no factory is chosen, or one is still being read.
-  assert.match(frame({ factories: [{ name: 'One', folder: '/one' }], at: 1, status: {}, now, form: chat }, { width: 100, height: 44 }).map(plain).join('\n'), /Start it with/);
-  for (const at of [0, 1]) assert.match(frame({ factories: [{ name: 'One', folder: '/one' }], at, status: { '/one': { ...NOTHING, at: now } }, now, form: chat }, { width: 100, height: 44 }).map(plain).join('\n'), /Start it with/);
+  assert.match(frame({ factories: [{ name: 'One', folder: '/one' }], at: 1, status: {}, now, form: chat }, { width: 100, height: 44 }).map(plain).join('\n'), /用什么开始它/);
+  for (const at of [0, 1]) assert.match(frame({ factories: [{ name: 'One', folder: '/one' }], at, status: { '/one': { ...NOTHING, at: now } }, now, form: chat }, { width: 100, height: 44 }).map(plain).join('\n'), /用什么开始它/);
   assert.deepEqual(commandOf(type({ ...newAccountForm([{ value: 'codex', label: 'Codex' }]), on: 1 }, 'Work')).args, ['codex', 'Work']);
 });
 
@@ -164,7 +164,7 @@ test('one more account gets a folder of its own, joins the workers, and shows on
     assert.deepEqual(Object.values(roomIn(all)).map((r) => r.free), all.map(() => false));
     const state = { factories: [], at: 0, view: 'accounts', accounts: all, work: {}, now, line: 0, status: {} };
     for (const width of [60, 100, 140]) for (const l of frame(state, { width, height: 34 })) assert.ok(size(l) <= width);
-    assert.match(frame(state, { width: 130, height: 40 }).map(plain).join('\n'), /Claude work-account +not signed in[^]*96% of the week/);
+    assert.match(frame(state, { width: 130, height: 40 }).map(plain).join('\n'), /Claude work-account +未登录[^]*96% of the week/);
     assert.match(choices(state).flatMap((l) => l.parts.flat(2)).join('\n'), /This week: 4% left, 96% used/);
     assert.ok(choices(state).slice(0, -1).every((l) => l.acts.some((x) => x.signIn)));
     assert.equal(choices(state).at(-1).act.form.kind, 'account');
