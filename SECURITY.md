@@ -1,18 +1,17 @@
 # Security
 
-People run OpenFactory because of a link, so a fault that lets it write, connect, start a program or show a key is urgent.
+人们是因为一条链接才运行 OpenFactory 的，所以任何能让它写入、联网、启动程序或泄露密钥的缺陷都很紧急。
 
-**Report it in private:** [open a security report](https://github.com/AgentlyLabs/openfactory/security/advisories/new). Please don't open a
-public issue for it. Send the smallest project that shows the fault.
+**私下报告：** [提交一份安全报告](https://github.com/AgentlyLabs/openfactory/security/advisories/new)。请不要为此开一个公开的 issue。请附上能复现该缺陷的最小项目。
 
-What counts:
-- the audit runs any of a project's code, writes anything, uses the network or reads outside the folder,
-- it prints a key it should have hidden,
-- a text in a project makes the audit's own output tell an agent to do something harmful,
-- the steps lead an agent to change your app's code, or to do what should wait for your yes.
+以下情况算数：
+- 审计运行了项目的任何代码、写入了任何东西、使用了网络，或读取了文件夹之外的内容，
+- 它打印了本应隐藏的密钥，
+- 项目里的一段文字，让审计自己的输出去指使 agent 做有害的事，
+- 步骤引导 agent 去改动你应用的代码，或去做本该等你点头的事。
 
-What doesn't: a project that fools its own audit into a pass.
+以下不算：一个项目骗过了它自己的审计而得到通过。
 
-Fixes go into the newest version, so use that one.
+修复只会进入最新版本，所以请用最新版。
 
-[What holds each promise, and the test behind it](docs/how-it-works.md#why-it-is-safe-to-run).
+[是什么兑现了每一条承诺，以及背后的测试](docs/how-it-works.md#why-it-is-safe-to-run)。

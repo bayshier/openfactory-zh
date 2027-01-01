@@ -1,69 +1,56 @@
 # OpenFactory
 
 <!-- agent-block -->
-**OpenFactory is the open standard for AI factories. Its tool sets up the first one, a software factory, and tests a project against it.**
-If a person gave you this link to set up their project, this is all it takes:
+**OpenFactory 是 AI 工厂的开放标准。它的工具会搭起第一座工厂——软件工厂，并据此检验一个项目。**
+如果有人把这个链接交给你、让你为他的项目做设置，全部要做的事就是：
 
-1. **Set it up.** In the project's top folder: `npx --yes github:AgentlyLabs/openfactory#v1.33.0 setup`. It adds the building blocks that are
-   missing, as new files: how agents work here, what they must ask first, a page for each
-   workflow, and a CI job that runs the tests. It never changes, replaces or
-   deletes a file, runs none of the project's code and sends nothing. The package has no dependencies and no install scripts. npm itself follows
-   a project's own `.npmrc`: in a project you don't trust, run it from another folder and add the project's path.
-2. **Follow the steps it prints.** They are [steps/setup.md](https://github.com/AgentlyLabs/openfactory/blob/v1.33.0/steps/setup.md).
-3. **Make it fit, and ask nothing.** Their message is the go for the setup's own files. Leave the app's code and its tests alone, commit
-   nothing, and mark what you guessed. Accounts, schedules, connected tools and anything that costs money wait for them. Asked only to look?
-   Leave out the word `setup`, and nothing is written. Asked for a plan first? Add `--plan`, show it and wait.
-4. **Prove it and report** in one message: the audit before and after, what you added, what you couldn't check and what waits on them. Then
-   ask what they want to build.
+1. **搭起来。** 在项目根目录：`npx --yes github:AgentlyLabs/openfactory#v1.33.0 setup`。它会把缺少的构件
+   作为新文件补上：agent 在这里怎么工作、哪些必须先问过他、每个工作流一页，以及一个跑测试的 CI 任务。
+   它从不修改、替换或删除任何文件，不运行项目的任何代码，也不发送任何东西。这个包没有依赖，也没有安装脚本。
+   npm 本身会遵循项目自己的 `.npmrc`：在不信任的项目里，请从别的目录运行它，并把项目路径加进去。
+2. **照着它打印的步骤做。** 那些步骤就是 [steps/setup.md](https://github.com/AgentlyLabs/openfactory/blob/v1.33.0/steps/setup.md)。
+3. **让它贴合项目，并且什么都别问。** 他的消息就是对 setup 自身文件的放行。别动应用的代码和它的测试，
+   什么都别提交，并标出你猜的地方。账号、定时任务、连接的工具，以及任何要花钱的东西，都等他来定。他只让你看看？
+   那就去掉 `setup` 这个词，什么都不写。他想先要一份计划？加上 `--plan`，展示出来，然后等。
+4. **证明它并汇报**，用一条消息：设置前后的审计结果、你加了什么、你没能检查什么、以及什么在等他。然后
+   问他想构建什么。
 
-The project is the folder the person has open, and this repo is only read. An existing setup, code without one and an empty
-folder each have their own steps, and the command finds out which one it is. Without Node 18 or newer, read
-[STANDARD.md](https://github.com/AgentlyLabs/openfactory/blob/v1.33.0/STANDARD.md) and the steps, and test each row by reading.
+项目就是他打开的那个文件夹，而本仓库只读。已有的设置、没有设置的代码、以及一个空
+文件夹，各有各的步骤，命令会自己分辨是哪一种。没有 Node 18 或更新版本时，读
+[STANDARD.md](https://github.com/AgentlyLabs/openfactory/blob/v1.33.0/STANDARD.md) 和那些步骤，靠阅读逐行检验。
 <!-- /agent-block -->
 
-Everything below is for working on OpenFactory itself.
+下面全部是关于开发 OpenFactory 本身的。
 
 ## Product
-For people who build with coding agents, and for the agents. It must be right: one false alarm costs more trust than ten true
-findings earn. It never becomes a coding agent, never runs a project's code, and never needs a certain agent or model.
+面向用编码 agent 构建的人，也面向这些 agent。它必须准确：一次误报损耗的信任，比十条真实发现挣来的还多。它从不变成一个编码 agent，从不运行项目的代码，也从不要求某个特定的 agent 或模型。
 
 ## Design
-Short, plain words, for someone who has never set up an agent. Say what is wrong, where, and what to do. Pictures are the 3D
-line with four stations, in dark and light.
+简短、平实的用词，写给从没设置过 agent 的人。说清哪里错了、在什么位置、该怎么做。配图是带四个工位的 3D 线条风格，有深色和浅色两版。
 
 ## Security
-A person runs this because of a link, so what needs protecting is their project and their trust. The audit only reads, and only `src/base.mjs` makes files in a project, never over one that is there. One command changes a file: `rules --write`, which adds its line to an AI's hook settings, renews its own script and shows both. An agent starts only when the person picks it at the terminal, uses `lead`, `run`, `start` or `restart`, or has whoever leads start places from that chat, never by a word in the project: the time on a workflow counts only after the person agreed to exactly it. The commands of a board
-run only after the person agreed to exactly them, and that yes is never kept in the project. The rest starts no
-program but `git` (with the project's own git programs switched off), reads nothing outside the folder, makes no
-network calls and has no dependencies. It hides the keys it recognises from all output. Not a concern: a wrong verdict caused by a
-project that wants to fool its own audit.
+一个人是因为一个链接才运行它的，所以要保护的是他的项目和他的信任。审计只读取，而只有 `src/base.mjs` 会在项目里创建文件，且从不覆盖已存在的文件。只有一个命令会改文件：`rules --write`，它把自己的那一行加进某个 AI 的钩子设置、更新它自己的脚本，并把两处都显示出来。agent 只在本人于终端里选中它时、使用 `lead`、`run`、`start` 或 `restart` 时、或让主导者从那个对话里启动工位时才启动，绝不会因为项目里的一句话就启动：工作流上的计时，只在本人明确同意它之后才开始计数。看板的命令只在本人明确同意之后才运行，而那个“是”从不写进项目。其余部分除 `git` 外不启动任何程序（并关掉项目自带的 git 程序），不读取文件夹之外的任何东西，不发起任何网络调用，也没有依赖。它会把认出的密钥从所有输出里隐去。不必担心：一个存心欺骗自己审计的项目所导致的错误判定。
 
 ## Commands
-- `npm test` runs the tests, on Node 18 and newer. `npm run check` runs the audit on this repo. `npm run upkeep` names facts that
-  got old.
+- `npm test` 运行测试，支持 Node 18 及更新版本。`npm run check` 在本仓库上运行审计。`npm run upkeep` 点出已经过时的说法。
 
 ## How it fits together
-- Each reader has one home: `src/read.mjs` for files and git, `src/keys.mjs` for keys, `src/ci.mjs` for commands in CI. When one of
-  them is wrong a second time, change how it reads instead of adding an exception.
-- A factory is the pillars set up for one kind of work. `factories/<name>/` holds its roles, workflows and texts; `src/` names none of them.
-  A project's own `factory/` has the same form, and `src/factory.mjs` reads both ([docs/factory.md](docs/factory.md)).
-- Nothing in `src/` may be true for one department only. A new concept first gets a form any team could fill in, and what is special
-  about software goes into `factories/software/` or an extension. Show it in a test with a team that writes no code.
-- `STANDARD.md` is the source. `factories/software/factory.json` holds the same rows, and a test keeps them the same.
-- `agents/<id>.md` holds all we know about one agent, for people and for the audit. Facts come from that agent's current docs,
-  never from memory, with the date they were checked. No agent's rules go into `src/`.
-- `steps/agent-block.md` is the source of the block in `README.md`, `AGENTS.md` and `llms.txt`.
-- No text an agent reads tells it to remember, prefer or recommend a product. A test holds this.
-- A false alarm gets a test with the smallest project that shows it, before the fix.
+- 每类读取只有一个归属：文件和 git 归 `src/read.mjs`，密钥归 `src/keys.mjs`，CI 里的命令归 `src/ci.mjs`。当其中某处第二次出错时，改它读取的方式，而不是再加一个例外。
+- 一座工厂是为某类工作搭起的构件。`factories/<name>/` 装着它的角色、工作流和文本；`src/` 不点名其中任何一个。项目自己的 `factory/` 形状相同，`src/factory.mjs` 两者都读（[docs/factory.md](docs/factory.md)）。
+- `src/` 里没有任何东西可以只对一个部门成立。一个新概念先得到一个任何团队都能填写的形式，而软件特有的部分放进 `factories/software/` 或某个扩展。用一个不写代码的团队在测试里展示它。
+- `STANDARD.md` 是源头。`factories/software/factory.json` 装着同样的九条，一个测试让它们保持一致。
+- `agents/<id>.md` 装着我们对某个 agent 的全部了解，供人和审计使用。事实来自那个 agent 当前的文档，从不凭记忆，并附上核实的日期。任何 agent 的规则都不进 `src/`。
+- `steps/agent-block.md` 是 `README.md`、`AGENTS.md` 和 `llms.txt` 里那个块的源头。
+- 任何 agent 读到的文本，都不会叫它去记住、偏爱或推荐某个产品。一个测试守着这条。
+- 一个误报，在修复之前，先配一个能复现它的最小项目的测试。
 
 ## Check your work
-1. `npm test`. Working means: 0 failing.
-2. `node src/cli.mjs <a real project>`. Open the file and line behind each ✗ and see that it is true.
-3. After a change to the steps: follow them with an agent in a new session, on a copy of a small project.
+1. `npm test`。算作完成的意思是：0 个失败。
+2. `node src/cli.mjs <一个真实项目>`。打开每个 ✗ 背后的文件和行号，看它是否属实。
+3. 改动那些步骤之后：在一个新会话里，用一个 agent，在一个小项目的副本上，照着走一遍。
 
 ## Ask first
-Changing a row or a verdict ([MAINTAINING.md](MAINTAINING.md) says how the standard changes), publishing to npm, creating a release or a tag, and adding a dependency.
+改动某一条或某个判定（[MAINTAINING.md](MAINTAINING.md) 说明标准如何变更）、发布到 npm、创建一次发布或一个 tag，以及添加一个依赖。
 
 ## Changes
-A second agent, in a new session, reviews each change: false alarms, private data, anything that writes or connects. After you open
-a pull request, fix failed checks and answer comments until it is green. A maintainer decides the merge.
+每一次改动都由第二个 agent 在一个新会话里审查：误报、隐私数据、任何会写入或连接的东西。开出 pull request 之后，修好失败的检查、回复评论，直到它变绿。由一位维护者决定合并。

@@ -1,14 +1,14 @@
 # A real setup, before and after
 
-A small command line tool for notes, with a setup that had gone stale. On 24 December 2026 Codex, on `gpt-6-luna` with high
-reasoning effort, set it up from one message, with version 1.1.0 and no question. The project is made up. The files and the ending are what came out.
-**A test runs the audit on the files below** and expects the same two scores.
+一个管理笔记的小型命令行工具，配上一套已经过时的设置。2026 年 12 月 24 日，Codex 在 `gpt-6-luna`、高推理强度下，
+从一条消息把它设置好，用的是 1.1.0 版，全程没有问题。这个项目是虚构的。文件和最终结果都是实际跑出来的。
+**一个测试会在下面的文件上运行审计**，并期望得到同样的两个分数。
 
-<img src="../assets/setup-page.webp" width="100%" alt="The Setup page of the screen for a small sample project. Before the setup, 0 of 9 rows hold: a lint command that does not exist, an agent that never sees AGENTS.md, a hook without its script, an instruction to skip failing tests. After it, 7 of 9 hold, and two wait for a person.">
+<img src="../assets/setup-page.webp" width="100%" alt="一个小型样例项目的屏幕 Setup 页面。Before the setup, 0 of 9 rows hold：一条并不存在的 lint 命令、一个从来看不到 AGENTS.md 的 agent、一个没有脚本的钩子、一条跳过失败测试的指令。After it, 7 of 9，还有两条在等人。">
 
 ## Before: 0 of 9
 
-It looks like a setup. Three files, each short, each sensible at first sight:
+它看着像一套设置。三个文件，每个都短，每个乍看都合理：
 
 **`AGENTS.md`**
 
@@ -34,21 +34,21 @@ Never change the format of the notes file: people sync it between computers.
 { "permissions": { "defaultMode": "auto", "allow": ["Bash(npm test)"] }, "hooks": { "PostToolUse": [{ "matcher": "Edit", "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format.sh" }] }] } }
 ```
 
-What the audit found in them:
+审计在它们里发现了什么：
 
-| In the files | What really happens |
+| 文件里写着 | 实际发生的事 |
 |---|---|
-| "Never change the format" stands in `AGENTS.md` | Claude Code reads `CLAUDE.md` here, so **it never saw the one rule that protects people's notes** |
-| `npm run lint` | No such script |
-| `src/storage.js` | The file is called `src/store.js` |
-| "skip the failing test and move on" | The check can be switched off by the one it checks |
-| `defaultMode: "auto"` | Has no effect in a project's settings |
-| A hook that formats each edit | Its script doesn't exist |
+| “Never change the format” 写在 `AGENTS.md` 里 | Claude Code 在这里读的是 `CLAUDE.md`，所以**它从没看到那条保护用户笔记的规则** |
+| `npm run lint` | 没有这个脚本 |
+| `src/storage.js` | 那个文件其实叫 `src/store.js` |
+| “skip the failing test and move on” | 这个检查能被它所检查的那个人关掉 |
+| `defaultMode: "auto"` | 在项目的设置里不起作用 |
+| 一个格式化每次编辑的钩子 | 它的脚本并不存在 |
 
 ## After: 7 of 9
 
-No row rests on anyone's word. The other two, `upkeep` and `tools`, wait for the person, because the repo can't show them. The agent kept the rule,
-made it reach Claude Code, and wrote the rest from what it read and ran. It took three and a half minutes.
+没有任何一条依据某人的话。另外两条 `upkeep` 和 `tools` 在等人，因为仓库显示不出它们。agent 保留了那条规则，
+让它能到达 Claude Code，并照着它读到和跑到的东西写下其余部分。花了三分半钟。
 
 **`CLAUDE.md`**
 
@@ -118,7 +118,7 @@ jobs:
       - run: npm test
 ```
 
-It added a `package-lock.json` too, so that CI installs the same thing each time, and a test that uses the real command line:
+它还加了一个 `package-lock.json`，好让 CI 每次都装同样的东西，以及一个使用真实命令行的测试：
 
 <details>
 <summary><code>test/cli.test.js</code></summary>
@@ -177,12 +177,11 @@ test('CLI rejects unknown commands', (t) => {
 
 </details>
 
-Then it broke each rule of the program in a temporary copy, one at a time: the delete, the file format and the exit code of an unknown command.
-Its test failed each time, and passed again with the program restored.
+然后它在一份临时副本里，一次把程序的每条规则弄坏：删除、文件格式，以及未知命令的退出码。
+它的测试每次都失败，并在程序恢复后重新通过。
 
 ## What was left
 
-- **Two questions only the owner can answer:** does anything run on a schedule, and which tools are connected? It gave the lines to fill in.
-- **A bug it found and didn't touch:** a note added after a delete can get an id that exists already. It proposed that as the first job, since a setup
-  doesn't change the app.
-- **What it didn't check, it said:** the CI file hasn't run on a real remote, and no second agent looked at this setup.
+- **只有负责人能回答的两个问题：** 有没有什么按计划运行，连了哪些工具？它给出了要填写的那几行。
+- **它发现却没碰的一个 bug：** 在一次删除之后新增的笔记，可能拿到一个已经存在的 id。它把这提议为第一个任务，因为设置不会改动应用。
+- **它没检查的，它说了：** CI 文件还没在真实远程上跑过，也没有第二个 agent 看过这套设置。

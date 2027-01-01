@@ -1,18 +1,17 @@
-**OpenFactory is the open standard for AI factories. Its tool sets up the first one, a software factory, and tests a project against it.**
-If a person gave you this link to set up their project, this is all it takes:
+**OpenFactory 是 AI 工厂的开放标准。它的工具会搭起第一座工厂——软件工厂，并据此检验一个项目。**
+如果有人把这个链接交给你、让你为他的项目做设置，全部要做的事就是：
 
-1. **Set it up.** In the project's top folder: `npx --yes github:AgentlyLabs/openfactory#v1.33.0 setup`. It adds the building blocks that are
-   missing, as new files: how agents work here, what they must ask first, a page for each
-   workflow, and a CI job that runs the tests. It never changes, replaces or
-   deletes a file, runs none of the project's code and sends nothing. The package has no dependencies and no install scripts. npm itself follows
-   a project's own `.npmrc`: in a project you don't trust, run it from another folder and add the project's path.
-2. **Follow the steps it prints.** They are [steps/setup.md](https://github.com/AgentlyLabs/openfactory/blob/v1.33.0/steps/setup.md).
-3. **Make it fit, and ask nothing.** Their message is the go for the setup's own files. Leave the app's code and its tests alone, commit
-   nothing, and mark what you guessed. Accounts, schedules, connected tools and anything that costs money wait for them. Asked only to look?
-   Leave out the word `setup`, and nothing is written. Asked for a plan first? Add `--plan`, show it and wait.
-4. **Prove it and report** in one message: the audit before and after, what you added, what you couldn't check and what waits on them. Then
-   ask what they want to build.
+1. **搭起来。** 在项目根目录：`npx --yes github:AgentlyLabs/openfactory#v1.33.0 setup`。它会把缺少的构件
+   作为新文件补上：agent 在这里怎么工作、哪些必须先问过他、每个工作流一页，以及一个跑测试的 CI 任务。
+   它从不修改、替换或删除任何文件，不运行项目的任何代码，也不发送任何东西。这个包没有依赖，也没有安装脚本。
+   npm 本身会遵循项目自己的 `.npmrc`：在不信任的项目里，请从别的目录运行它，并把项目路径加进去。
+2. **照着它打印的步骤做。** 那些步骤就是 [steps/setup.md](https://github.com/AgentlyLabs/openfactory/blob/v1.33.0/steps/setup.md)。
+3. **让它贴合项目，并且什么都别问。** 他的消息就是对 setup 自身文件的放行。别动应用的代码和它的测试，
+   什么都别提交，并标出你猜的地方。账号、定时任务、连接的工具，以及任何要花钱的东西，都等他来定。他只让你看看？
+   那就去掉 `setup` 这个词，什么都不写。他想先要一份计划？加上 `--plan`，展示出来，然后等。
+4. **证明它并汇报**，用一条消息：设置前后的审计结果、你加了什么、你没能检查什么、以及什么在等他。然后
+   问他想构建什么。
 
-The project is the folder the person has open, and this repo is only read. An existing setup, code without one and an empty
-folder each have their own steps, and the command finds out which one it is. Without Node 18 or newer, read
-[STANDARD.md](https://github.com/AgentlyLabs/openfactory/blob/v1.33.0/STANDARD.md) and the steps, and test each row by reading.
+项目就是他打开的那个文件夹，而本仓库只读。已有的设置、没有设置的代码、以及一个空
+文件夹，各有各的步骤，命令会自己分辨是哪一种。没有 Node 18 或更新版本时，读
+[STANDARD.md](https://github.com/AgentlyLabs/openfactory/blob/v1.33.0/STANDARD.md) 和那些步骤，靠阅读逐行检验。

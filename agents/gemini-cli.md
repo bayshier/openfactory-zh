@@ -1,24 +1,24 @@
 # Gemini CLI
 
-How Gemini CLI does what [the standard](../STANDARD.md) asks. Checked against
+Gemini CLI 如何做到 [标准](../STANDARD.md) 所要求的事。Checked against
 https://github.com/google-gemini/gemini-cli/tree/main/docs on 2026-12-24.
 
-| The standard asks for | In Gemini CLI |
+| 标准要求什么 | 在 Gemini CLI 里 |
 |---|---|
-| Instructions | `GEMINI.md`. It does not read `AGENTS.md` until you say so: `{ "context": { "fileName": ["AGENTS.md", "GEMINI.md"] } }` in `.gemini/settings.json`, or a line with `@AGENTS.md` in `GEMINI.md`. |
-| Rules for one part of the code | A `GEMINI.md` in that folder |
-| Repeatable jobs | `.agents/skills/<name>/SKILL.md` or `.gemini/skills/` |
-| Safe actions run, risky ones stop | Policies, but only from the person's own `~/.gemini/policies/`: a project's `.gemini/policies/` is switched off. Hooks in `.gemini/settings.json` can refuse. |
-| The team's tools | `mcpServers` in `.gemini/settings.json` |
-| Roles kept apart | `.gemini/agents/<role>.md`. `tools` lists all it may use. |
-| A second agent reviews | Not built in. Run it in CI. |
-| Upkeep on a schedule | Not built in. Run it from a scheduled CI job. |
-| Work with the laptop closed | Not built in. Run it in CI. |
+| 指令 | `GEMINI.md`。在你明说之前它不读 `AGENTS.md`：在 `.gemini/settings.json` 里写 `{ "context": { "fileName": ["AGENTS.md", "GEMINI.md"] } }`，或者在 `GEMINI.md` 里写一行 `@AGENTS.md`。 |
+| 针对某一部分代码的规则 | 那个文件夹里的一个 `GEMINI.md` |
+| 可重复的活 | `.agents/skills/<name>/SKILL.md` 或 `.gemini/skills/` |
+| 安全的动作直接跑，危险的停下 | 策略，但只从本人自己的 `~/.gemini/policies/`：项目的 `.gemini/policies/` 是被关掉的。`.gemini/settings.json` 里的 hook 可以拒绝。 |
+| 团队的工具 | `.gemini/settings.json` 里的 `mcpServers` |
+| 角色分开 | `.gemini/agents/<role>.md`。`tools` 列出它可以使用的一切。 |
+| 由第二个 agent 审查 | 没有内置。在 CI 里跑。 |
+| 按计划做维护 | 没有内置。从一个定时的 CI 任务跑。 |
+| 合上电脑也能干活 | 没有内置。在 CI 里跑。 |
 
-**Its hook for [the rules of a factory](../docs/factory.md#a-rule-that-holds-by-itself)**
-- Read on 2026-12-30, `docs/hooks/` there: `BeforeTool` gets `tool_name` and `tool_input`, with `command` for `run_shell_command` and `file_path` for `write_file` and `replace`. Exit code 2 refuses with what stands on the error output, and any
-  other code goes on with a warning. Its `timeout` is in milliseconds. What the end of that time does is not said. Where trusted folders are switched on, an untrusted project's settings aren't read.
-- **Not tried by us.**
+**它的 hook 与 [factory 的规则](../docs/factory.md#a-rule-that-holds-by-itself)**
+- 2026-12-30 查阅，那里的 `docs/hooks/`：`BeforeTool` 会拿到 `tool_name` 和 `tool_input`，`run_shell_command` 用 `command`，`write_file` 和 `replace` 用 `file_path`。退出码 2 会拒绝，并带上错误输出上打印的内容，而任何
+  其他退出码会带着一句警告放行。它的 `timeout` 以毫秒计。超时会造成什么没有说。在启用了受信任文件夹的地方，一个不受信任的项目的设置不会被读取。
+- **我们没有试过。**
 
 ## What the audit reads
 

@@ -1,35 +1,25 @@
 # The first job in a new project
 
-For the agent that leads, once the person has said what they want to build.
+写给负责领导的 agent，一旦对方说了他们想构建什么。
 
-## Done means
+## 完成意味着
 
-All four, or the job isn't finished, however good the page looks:
+四条全有，否则任务没完成，页面做得再好看也一样：
 
-- One thing works from start to finish, **for everyone who will use it.** What several people share, like bookings, needs one place that holds it: a
-  page that saves in each visitor's own browser is not that.
-- **One command checks it.** It starts the real program, uses it, and tests each rule that must never be wrong. You saw it pass, and you saw it fail
-  with each rule broken in a copy.
-- `AGENTS.md` is still there with all its parts, plus Product, Design, Security, Commands and "Check your work". Only "First job" is gone.
-- You ran `openfactory check`. What still fails needs the person, like a repo online, and your report says so.
+- 有一样东西从头到尾能用，**对每一个会用它的人都是如此。** 多人共享的东西，比如预约，需要一个保存它的地方：一个存在每个访客自己浏览器里的页面，不算那样东西。
+- **一条命令检查它。** 它启动真正的程序，使用它，并测试每条绝不能错的规则。你看到它通过，也看到在一份副本里逐条破坏规则时它失败。
+- `AGENTS.md` 仍在，带着它所有的部分，外加 Product、Design、Security、Commands 和 "Check your work"。只有 "First job" 不见了。
+- 你运行了 `openfactory check`。仍然失败的，需要对方，比如一个线上仓库，你的报告要说明这一点。
 
-## Steps
+## 步骤
 
-1. **Ask only what you can't settle yourself,** in one message, with your best guess for each, so that "yes" is a full answer. Skip what they
-   already said. Usually that leaves: who it is for, which rules must never be wrong, and what needs protecting. Pick the stack yourself and
-   say why in a sentence, unless they named one. After their answer, build it to the end without more questions.
-2. **Write the smallest version that runs.** One thing that works from start to finish, made with the stack's own usual tool and layout. No
-   features they didn't ask for. Pin the versions with a lockfile when there are packages.
-   If it has a port or saves data, both can be set from outside, so the check can use its own. Two kinds of rules have a trap:
-   - **Dates:** "today" is the day in the person's time zone, not in UTC. Let the test set the time and the zone, and try 23:30 and 00:30.
-   - **Limits:** two requests at the same moment must not both get the last place. Test it by sending several at once.
-3. **Finish `AGENTS.md`** with `openfactory guide build`: Product, Design and Security from their answers, with *(guess)* on what you
-   concluded; the commands you ran; and "Check your work". Then take out the part "First job", and nothing else. Write the CI job too: it waits there for the day
-   the project gets a remote.
-4. **Prove it** with step 4 of `openfactory guide setup`. Run the check, then break each rule in a temporary copy of the program and see the
-   check fail. The program already breaks a rule? Then fix the program: it is yours. An audit that passes doesn't show that the program is
-   there and runs: only this does.
-5. **Report** with step 5 of the same guide. Where the code will live online, schedules and a merge rule on the server need the person: give
-   the exact step for each.
+1. **只问你自己定不下来的，** 用一条消息，每条附上你最好的猜测，好让一句"同意"就是完整的回答。他们已经说过的就跳过。通常剩下的是：给谁用、哪些规则绝不能错、什么需要保护。自己选定技术栈，并用一句话说清原因，除非他们点名了一个。在他们回答之后，一路构建到底，不再多问。
+2. **写出能运行的最小版本。** 一样从头到尾能用的东西，用该技术栈惯用的工具和布局来做。不加他们没要求的功能。有包时，用 lockfile 钉住版本。
+   如果它有端口或保存数据，两者都能从外部设定，好让检查用它们自己的。两类规则各有一个陷阱：
+   - **日期：** "今天"是对方时区里的那一天，不是 UTC 里的。让测试设定时间和时区，并试 23:30 和 00:30。
+   - **边界：** 同一时刻的两个请求，不能都拿到最后一个名额。同时发好几个来测试它。
+3. **用 `openfactory guide build` 完成 `AGENTS.md`：** 从他们的回答得出 Product、Design 和 Security，把你推断的标上 *(guess)*；你运行过的命令；以及 "Check your work"。然后去掉 "First job" 那部分，别的都不动。也写上 CI 任务：它在那儿等着项目获得一个远程仓库的那一天。
+4. **用 `openfactory guide setup` 的第 4 步证明它。** 运行检查，然后在一份程序的临时副本里逐条破坏规则，看检查失败。程序已经破坏了一条规则？那就修程序：那是你的事。一个通过的审计并不能表明程序存在且能运行：只有这个能。
+5. **用同一份指南的第 5 步汇报。** 代码将在线存放之处、定时任务、以及服务器上的合并规则，需要对方：为每一项给出确切的步骤。
 
-`openfactory` here means `npx --yes github:AgentlyLabs/openfactory#v1.33.0`.
+这里的 `openfactory` 指 `npx --yes github:AgentlyLabs/openfactory#v1.33.0`。

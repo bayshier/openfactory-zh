@@ -1,20 +1,20 @@
 # Give a task to any agent
 
-`run` hands one task to one agent of yours, apart from your own work, and keeps what the next one needs to go on.
+`run` 把一个任务交给你的某一个 agent，与你自己的工作分开，并保留下一个 agent 继续所需的东西。
 
 ```bash
 npx --yes github:AgentlyLabs/openfactory run "Refuse an empty file, with a test"
 npx --yes github:AgentlyLabs/openfactory run --on <id> --as reviewer --with codex
 ```
 
-| Step | What happens |
+| 步骤 | 会发生什么 |
 |---|---|
-| **Build** | The agent works in a Git worktree of its own, on the branch `openfactory-<id>`. OpenFactory doesn't touch your folder |
-| **Hand over** | Its last message is kept as the handover: what is done, what it ran, what is open |
-| **Go on** | It stopped halfway? `--on <id> --with <worker>` gives another one the same folder and the handover |
-| **Review** | `--as reviewer` starts a fresh session that reads the change. If a file that Git doesn't ignore changed meanwhile, the review doesn't count. "Not ready" ends with exit code 1 |
+| **Build** | agent 在它自己的 Git 工作树里干活，branch 是 `openfactory-<id>`。OpenFactory 不碰你的文件夹 |
+| **Hand over** | 它最后一条消息被保留为交接：做完了什么、跑了什么、还有什么没解决 |
+| **Go on** | 走到一半停了？`--on <id> --with <worker>` 会把同一个文件夹和交接内容交给另一个执行者 |
+| **Review** | `--as reviewer` 启动一个全新会话来读这次改动。如果期间有某个 Git 不忽略的文件被改过，这次审查不算。"Not ready" 以退出码 1 结束 |
 
-OpenFactory itself never pushes or merges, and an agent it starts here can't either: [Git refuses it](#before-you-use-it), also from a script. When the agent couldn't commit, the last line says where the work is.
+OpenFactory 自己从不 push 或 merge，它在这里启动的 agent 也不能：[Git 会拒绝](#before-you-use-it)，从脚本里调用也一样。当 agent 没能提交时，最后一行会说明工作在哪里。
 
 ## Follow a whole workflow
 
@@ -22,34 +22,34 @@ OpenFactory itself never pushes or merges, and an agent it starts here can't eit
 openfactory run "Let people export their notes" --workflow feature --with claude-code --review-with codex
 ```
 
-It takes a page of `factory/workflows/` and goes from step to step. Each step gets a fresh agent, which reads its role and that page, does its one
-step, and ends by saying where the work goes next: on, or back when a review found something.
+它取 `factory/workflows/` 里的一个页面，一步接一步地走。每一步都交给一个全新的 agent，它读自己的角色和那个页面，
+只做自己那一步，结束时说明工作下一步去哪里：往前，还是在审查发现问题时退回。
 
-- **It starts at the first step of a role that edits or reviews.** What comes before it, like agreeing on what you want, counts as done by you: that is your task, in quotes.
-  `run` names those steps and what a person decides there. The first agent hears it too, and asks where the task leaves such a decision open.
-- **It stops where someone else comes in,** like merging and going live, which are the lead's in the software factory. You or the agent that called
-  it do that step, and `--on <id> --next <step>` goes on after it. `--next end` closes the task. Add `--answer "..."` to say what
-  the next one should know, like why it failed when it was live.
-- **A question stops it too.** `--on <id> --answer "..."` replies. The one who asked goes on, and everyone after sees what you decided.
-- **Nothing had to change?** When a bug turns out to be none, whoever builds ends its last message with `No change: <why>`. The task is then done
-  without a change, with that reason, and nobody reviews an empty one. It counts only when no file differs from the start of the task. Otherwise
-  the step stops and says so. A step that only reads can't end a task this way.
-- **A step that uses something you decide about first,** an extension with `asks: yes`, waits for `--next <step>`, whoever does it. Any other `Asks`
-  line is told to the agent, which then asks where it applies.
-- **It follows the pages as they were last committed,** because the agents work in a copy that holds only that.
-- **No step is done more than three times in a row** without a word from you. After that, someone has to look at the plan.
-- The way is the one the page had when the task began. An agent that rewrites the page doesn't change it.
-- A step with several roles is yours to start: the page doesn't say whether each of them does it, or any one.
+- **它从第一个会改文件或会审查的角色的步骤开始。** 在那之前的部分，比如商定你要什么，算作你已经做完了：那就是你的任务，写在引号里。
+  `run` 会点名这些步骤，以及人在那里要定的事。第一个 agent 也会听到这一点，并且会询问任务在何处把这样的决定留空了。
+- **它在别人要接手的地方停下，** 比如合并和上线，在软件工厂里那是负责人的事。由你或者调用它的 agent 做那一步，
+  然后 `--on <id> --next <step>` 继续往下。`--next end` 关闭任务。加上 `--answer "..."` 可以说明
+  下一个应该知道什么，比如它上线后为什么失败了。
+- **提问也会让它停下。** `--on <id> --answer "..."` 是回复。提问的那个继续，之后的每个参与者都会看到你定了什么。
+- **本来什么都不用改？** 当一个 bug 最后发现并不存在时，负责构建的那个在它的最后一条消息末尾写 `No change: <why>`。
+  任务就算没有改动地完成了，带上那个理由，也不会有人去审查一个空改动。只有当没有任何文件与任务开始时不同时才算。否则
+  该步骤会停下并说明情况。只读的步骤不能用这种方式结束任务。
+- **一个用到需要你先拍板的东西的步骤，** 即 `asks: yes` 的扩展，会等 `--next <step>`，无论由谁来做。其他任何 `Asks`
+  行都会告诉 agent，由它在适用之处提问。
+- **它按页面最后一次提交时的样子来走，** 因为 agent 工作在一个只包含那个版本的副本里。
+- **没有哪个步骤会在你不发话的情况下连续做超过三次。** 之后就必须有人来看计划了。
+- 走法以任务开始时页面的那一版为准。某个 agent 重写了页面也不会改变它。
+- 有多个角色的步骤由你来启动：页面没说这些角色是否都要做，还是任一个做就行。
 
 ## What a rule refuses
 
-[A rule of your factory](factory.md#a-rule-that-holds-by-itself) can refuse commands and files. The agent of a step works with its role, so a line for that role holds. After the step OpenFactory looks itself at which files differ from before, committed or
-not, whichever AI worked. One that the role may not change makes the step fail, with the rule and the file, and the task waits for you. Nothing is undone, so look at the change. Then there are two ways:
+[你里的某条](factory.md#a-rule-that-holds-by-itself)可以拒绝命令和文件。步骤的 agent 带着它的角色工作，所以针对那个角色的那一行会生效。步骤结束后 OpenFactory 自己去看
+哪些文件与之前不同，无论提交与否，也无论用的是哪个 AI。角色不能改的文件会让该步骤失败，附上规则和文件，任务于是等你处理。什么都不回滚，所以去看这次改动。之后有两条路：
 
-- **Have it taken back:** have the same step done again. Its agent hears what was refused, and a file that is again as it was before counts as no change. While the file stays as it was left, that step fails again.
-- **Keep it:** send the work on to a later step with `--next <step>`. That is your yes to the change. Without a workflow, a review that ends does the same.
+- **让它退回：** 让同一个步骤重做一遍。它的 agent 会听到被拒绝的是什么，一个又变回原样的文件算作没有改动。只要文件保持被留下的样子，那个步骤就会再次失败。
+- **保留它：** 用 `--next <step>` 把工作送到后面的步骤。这就是你对这次改动的同意。没有工作流时，一次审查结束也是同样的效果。
 
-The rules count as they were when the step began. When somebody merges into the branch during a step, the files that came with it count as changed by the step. In a step, Claude Code runs the project's hooks, so there a command is refused before it runs. Codex doesn't (seen on 2026-12-30).
+规则按步骤开始时的样子计算。如果有人在步骤进行期间往 branch 里合并了东西，随之而来的那些文件算作这个步骤改的。在步骤里，Claude Code 会运行项目的钩子，所以在那里一条命令会在运行之前就被拒绝。Codex 不会（2026-12-30 观察到）。
 
 ## Talk with the one who leads
 
@@ -57,33 +57,33 @@ The rules count as they were when the step began. When somebody merges into the 
 openfactory lead
 ```
 
-That opens your own AI in this terminal, in the project, as the role that leads. It is that AI's normal chat, with its own look and its own questions. It begins with what needs you. Then tell it what you want: it agrees with you on what "done" means,
-cuts the wish into tasks, puts them on the list, starts the places and follows the work. Close it whenever you like: the next one begins from the same files, also with another AI.
+这会在当前终端、在这个项目里，以担任负责人的那个角色的身份打开你自己的 AI。就是那个 AI 平常的对话，有它自己的外观和它自己的提问。它从需要你处理的事开始。然后告诉它你想要什么：它和你就"做完了"的含义达成一致，
+把愿望切成任务，放进清单，启动工位并跟进工作。随时可以关掉：下一个从同样的文件开始，换一个 AI 也一样。
 
-- **Who leads** is the role that neither edits nor reviews, and hands on to others (`hands-to` in [its page](factory.md#a-role)). Several? `openfactory lead <role>`.
-- **`--with <worker>` picks the AI.** Without it, it is the one you chose for that role, then the one you opened it with last.
-- **It does by itself:** put tasks on the list and in order, take back one that was not begun, write a note to a task, start, stop and restart places, and read everything.
-- **It stays yours:** the answer to a question, a yes to a step, sending a task on, `allow`, `board on`, `schedule on` and `rules --write`. The Lead can bring you such a command. Whether it can run it depends on the AI:
+- **谁负责** 是那个既不改文件也不审查、把工作交给别人的角色（[它的页面](factory.md#a-role)里的 `hands-to`）。有好几个？`openfactory lead <role>`。
+- **`--with <worker>` 选 AI。** 不写时，用你为该角色选定的那个，再退到你上次打开它用的那个。
+- **它自己就能做：** 把任务放进清单并排好顺序，撤回一个还没开始的任务，给任务写一条备注，启动、停止和重启工位，以及读取一切。
+- **仍然归你的：** 回答提问、对某一步说同意、把任务往前送、`allow`、`board on`、`schedule on` 和 `rules --write`。负责人可以把这样的命令带到你面前。它能不能自己运行，取决于 AI：
 
-| AI | How it is opened | A command that is yours |
+| AI | 怎么打开 | 归你的命令 |
 |---|---|---|
-| Claude Code | With the role and all it has to know | It asks you before that very command, in every mode. Say yes, and it runs. On Windows it is refused, since nobody tried it there |
-| Codex | The same way. For this chat, that takes the place of a `developer_instructions` line of your own | Refused in the chat. It gives you the line, and you type it in another terminal |
-| Gemini CLI | Can't be opened with a role, so it gets the same words as your first message | Refused, the same way |
-| Any other | We know no way. Open it yourself, and say: Run "openfactory lead" and follow what it prints | It is told to leave them to you. Nothing holds it |
+| Claude Code | 带着角色和它需要知道的一切 | 在执行那条命令之前问你，任何模式下都是。你同意后它才运行。在 Windows 上被拒绝，因为没人在那里试过 |
+| Codex | 同样的方式。就这个对话而言，它取代你自己写一行 `developer_instructions` | 在对话里被拒绝。它把那行给你，你在另一个终端里输入 |
+| Gemini CLI | 不能带角色打开，所以这些内容作为你的第一条消息给它 | 同样被拒绝 |
+| 其他任何 | 我们不知道有什么办法。你自己打开它，并说：Run "openfactory lead" and follow what it prints | 它被要求把这些留给你。没有什么拦得住它 |
 
-We tried the whole way with Claude Code, and with Codex that it takes the role. Gemini CLI follows its docs, and we have not tried it.
+我们用 Claude Code 完整走过这条路，也验证了 Codex 能承担这个角色。Gemini CLI 按它的文档来，我们还没试过。
 
-- **The agent of a step can't run them either.** They refuse, and say whose they are. What is kept of a command from the Lead's chat says that it came through there.
-- **What this can't hold:** an agent with a shell that sets out to get around it. It can take the mark out of its environment, or write the files itself. Claude Code also knows such a command only by how it is written: one hidden in a script or behind a shell variable may run without the question. This stops one that forgets or is too eager, and no more.
-- **A step of the Lead's, like "Merge",** waits for your yes. Then the Lead does it in the chat, the way your project merges, and sends the task on. OpenFactory itself never merges.
+- **步骤的 agent 也不能运行它们。** 它们会被拒绝，并说明这些命令归谁。从负责人的对话里传下来的命令，保留的记录会写明它是从那里来的。
+- **这里挡不住什么：** 一个存心绕过它的 agent。它可以把标记从自己的环境变量里去掉，或者自己动手写文件。Claude Code 也只按写法识别这类命令：藏在脚本里或藏在 shell 变量后面的一条，可能不问就运行了。这拦得住忘记的或过于热心的，仅此而已。
+- **负责人的一步，比如 "Merge"，** 等你同意。然后负责人在对话里做这件事，按你项目合并的方式，并把任务往前送。OpenFactory 自己从不合并。
 
-**Nobody at the chat?** `openfactory start lead` keeps a place for it. It does one thing: when a step is stuck, a fresh agent with the Lead's page reads the task, the handovers and the reason. It changes no file. Either the step is done again with its advice, or it is left to you with what it found out.
+**对话里没人？** `openfactory start lead` 为它留一个工位。它只做一件事：当某一步卡住时，一个全新的 agent 带着负责人的页面去读任务、交接内容和原因。它不改任何文件。要么按它的建议重做那一步，要么连同它查明的情况一起交给你。
 
-- At most twice a task, until you say something to it. `needs`, `tasks` and the page of the task show each time: "Done again by the Lead, once: use the small cup".
-- Never for a question, a yes, a file a rule refused, or a step or a look you stopped. Those wait for you.
-- When its agent changed a file, its advice doesn't count, and the task waits for you. The file stays in the folder of the task, so look at it before you go on.
-- It works on tasks of the list, of its own project. macOS and Linux, like every place.
+- 每个任务最多两次，直到你对它说了话。`needs`、`tasks` 和任务页面会各记一次："Done again by the Lead, once: use the small cup"。
+- 从不用于提问、同意、被拒绝的文件，或你叫停的步骤和查看。那些在等你。
+- 当它的 agent 改了文件，它的建议不算，任务等你处理。那个文件留在任务的文件夹里，所以继续之前先去看。
+- 它处理清单上的任务，处理自己项目的任务。macOS 和 Linux，和每个工位一样。
 
 ## Talk to the agent of a step
 
@@ -91,14 +91,14 @@ We tried the whole way with Claude Code, and with Codex that it takes the role. 
 openfactory run --on <id> --say "Why not a new table?"
 ```
 
-The agent that did the newest step goes on in its own session, in the same folder, with the same permissions. `--to <n>` picks an earlier step: the newest one of each role can be asked.
+做了最新那个步骤的 agent 在它自己的会话里继续，同一个文件夹，同样的权限。`--to <n>` 选更早的步骤：每个角色最新的那一次都可以问。
 
-- **A question gets an answer,** and the task stays where it stands.
-- **What went wrong is no handover.** When it fails, the next one still gets what was handed over before.
-- **It has to be the same session.** When another one answers, the task says so, because that one remembers nothing.
-- **A change moves on from that step,** like after any other. Where your workflow has a review next, it is reviewed again, and whoever goes on knows what you said.
-- **Nothing reaches an agent while it works.** Wait until it ended, or stop it.
-- It works with Claude Code and Codex, started the way we start them. A worker with its own `run` line keeps no session we know of.
+- **提问会得到回答，** 任务停在原处不动。
+- **出了什么错不算交接。** 它失败时，下一个拿到的仍然是之前交接过的内容。
+- **必须是同一个会话。** 由另一个会话回答时，任务会说明这一点，因为那个什么都不记得。
+- **改动从那一步继续往前，** 和在其他任何地方一样。你的工作流接下来是审查的话，会再审查一次，而接手的参与者知道说过什么。
+- **agent 干活时什么都送不到它那里。** 等它结束，或者把它停掉。
+- 对 Claude Code 和 Codex 有效，且要用我们的方式启动它们。自带 `run` 行的执行者，据我们所知不保留会话。
 
 ## A list of tasks, and places that work on it
 
@@ -109,41 +109,41 @@ openfactory start reviewer --with codex
 openfactory tasks
 ```
 
-A **place** is a process that keeps running when the terminal closes. It takes the next task its role can do, has one step of it done by a fresh agent,
-just as [`run`](#follow-a-whole-workflow) does, and takes the next. With nothing to do it waits, and asks no AI anything. Places are called `builder-1`, `builder-2` and so on.
+**工位** 是一个在终端关闭后仍然运行的进程。它取下一个它的角色能做的任务，让一个全新的 agent 完成其中一个步骤，
+方式和 [`run`](#follow-a-whole-workflow) 一样，然后取下一个。没活干时它等着，并且不向任何 AI 提问。工位叫 `builder-1`、`builder-2` 这样。
 
-| Command | What it does |
+| 命令 | 做什么 |
 |---|---|
-| `task "<task>"` | Puts a task on the list. `--workflow <name>` can be left out when there is only one |
-| `task --first <id>`, `task --back <id>` | Puts one before the others, or takes it off the list, until it is begun. `--first` also puts one on again |
-| `tasks` | The list, and what each task waits for. `--json` for a program. `--at-once <n>` says how many tasks of a project may be in work |
-| `board` | The board your team has: `on` lets places take cards from it. [How](#work-from-your-board) |
-| `schedule` | The workflows that start at their time: `on <workflow>` is your yes. [How](#work-that-starts-at-its-time) |
-| `needs`, `answer`, `note` | What waits for you, your answer, and words for a task that goes on. [How](#what-needs-you) |
-| `agents` | Every place in every project, and the task and step it is on. `--json` for a program |
-| `allow <worker>` | Lets an account stand in when the worker of a place has no room. [How](#when-a-plan-runs-out) |
-| `look <name>` | What its agents say, step after step. Ctrl-C ends only the looking |
-| `stop <name>` | Ends the place and the step it is on, with all it started. Another place can do that step again. One that is down already stays stopped. A role or `all` works too, in every project |
-| `restart <name>` | Starts it again. A role or `all` starts only the places that went down by themselves, like after a restart of the computer |
+| `task "<task>"` | 把任务放进清单。只有一个工作流时 `--workflow <name>` 可以省略 |
+| `task --first <id>`、`task --back <id>` | 把某个任务排到别人前面，或从清单上取下它，直到它开始为止。`--first` 也能把一个重新放回去 |
+| `tasks` | 清单，以及每个任务在等什么。给程序用 `--json`。`--at-once <n>` 说明一个项目最多可以有几个任务在同时干 |
+| `board` | 你团队用的看板：`on` 允许工位从上面取卡片。[怎么做](#work-from-your-board) |
+| `schedule` | 到点就启动的工作流：`on <workflow>` 是你的同意。[怎么做](#work-that-starts-at-its-time) |
+| `needs`、`answer`、`note` | 什么在等你、你的回答，以及给一个继续中的任务的话。[怎么做](#what-needs-you) |
+| `agents` | 每个项目里的每个工位，以及它所在的任务和步骤。给程序用 `--json` |
+| `allow <worker>` | 当工位的执行者没有余量时，允许某个账号顶上。[怎么做](#when-a-plan-runs-out) |
+| `look <name>` | 它的 agent 怎么说，一步接一步。Ctrl-C 只结束查看 |
+| `stop <name>` | 结束这个工位和它所在的步骤，连同它启动的一切。另一个工位可以重做那个步骤。已经停着的保持停止。也可以给一个角色或 `all`，作用于每个项目 |
+| `restart <name>` | 重新启动它。给角色或 `all` 时，只重启那些自己掉下去的工位，比如电脑重启之后 |
 
-- **A task waits for you where `run` stops:** at a question, at a step of a role that neither edits nor reviews, like merging, before something you decide
-  about first, and when a step ended without a usable result. `tasks` says which, with the command that goes on, and [`needs`](#what-needs-you) lists only those, over all projects. A place does the rest.
-- **One step is only ever done by one place.** When a place is cut off, its step is done again from the last handover, but only once its agent is
-  surely gone too. That agent has no time limit any more, and `stop <name>` ends it. A step that was cut off twice waits for you.
-- **A fault doesn't end a place.** Something wrong with one task, like a folder that is gone, makes that task wait for you, with the command that repairs or drops it. What was not committed in such a folder is gone.
-  Something wrong with the project or your `workers.json` makes the place wait and say so in `agents`, until it is right again.
-- **A worker that breaks off costs no task.** When a step ends with an error in its first five minutes, or its program says that a limit is reached, the task stays on the
-  list and the place waits 1, 5, 15 and then 30 minutes. A task waits for you when that happened three times while another went well with the same worker, and in any case after five times in a row.
-- **At most 3 tasks of a project are in work at once.** `openfactory tasks --at-once 5` changes that, for you and every project on this computer. A task that waits for
-  you doesn't count, and asks for room again after your answer or `--say`. Work that is begun goes before new work.
-- **An overloaded computer gets no new step.** That is when its processors are more than 95% busy. A place looks before each step. Steps that run go on.
-- **A place works with one account, until you allow others.** When that isn't signed in or its plan is nearly used up, it waits, says so in `agents`,
-  and asks again every five minutes. With others allowed, [one of them does the step](#when-a-plan-runs-out).
-- The way of a task is the one its page had when you put it on the list. Its folder and branch are made from the last commit when it is begun.
-- **A finished task opens again when you go on with it,** like with `run --on <id> --say "..."`.
-- What an agent cut loose from itself is not found when you stop its place.
-- The list is in `~/.openfactory/order/`, the places are in `~/.openfactory/agents/`. Nothing cleans up for you, and the name of a place is not given twice.
-- On Windows `start` refuses. A server that ends all your programs when you sign out ends places too: on Linux with systemd, `loginctl enable-linger` prevents that.
+- **任务在 `run` 会停下的地方等你：** 提问时，某个既不改文件也不审查的角色的步骤，比如合并，某件需要你先拍板的事之前，以及一个步骤结束时没有可用结果。
+  `tasks` 会说是哪种情况，并给出继续的命令，而 [`needs`](#what-needs-you) 只列这些，跨所有项目。其余的工位来做。
+- **一个步骤永远只由一个工位来做。** 工位被切断时，它的步骤会从最后一次交接重新做，但要等它的 agent 确实也不在了才做。那个 agent 不再有
+  时间上限，`stop <name>` 会结束它。被切断两次的步骤等你处理。
+- **一个故障不会让工位结束。** 某个任务出了问题，比如文件夹不见了，会让那个任务等你处理，并附上修好或丢弃它的命令。这样的文件夹里没提交的东西就没了。
+  项目本身或你的 `workers.json` 出了问题，会让工位停下等待，并在 `agents` 里说明，直到它恢复正常。
+- **执行者中途断掉不损失任务。** 当步骤在头五分钟内以错误结束，或者它的程序说额度用尽，任务留在清单上，工位等 1、5、15 然后 30 分钟。
+  当同一个执行者连续发生三次、而期间另一个任务用同一个执行者顺利完成时，任务就等你处理；无论如何，连续五次之后也会。
+- **一个项目最多 3 个任务同时在干。** `openfactory tasks --at-once 5` 可以改这个数，对你和这台电脑上的每个项目都生效。等你的任务
+  不占名额，并在你回答或 `--say` 之后重新要位置。已经开始的工作排在新增工作之前。
+- **过载的电脑拿不到新步骤。** 指的是处理器占用超过 95%。工位在每个步骤之前都会看。已经在跑的步骤继续跑。
+- **一个工位只用一个账号，直到你允许其他账号。** 当那个账号没登录、或者套餐快用完了，它会等待，在 `agents` 里说明，
+  并且每五分钟再问一次。允许了其他账号时，[由其中一个来做这个步骤](#when-a-plan-runs-out)。
+- 任务的走法是你把它放上清单时它那个页面的那一版。它的文件夹和 branch 在任务开始时根据最后一次 commit 建立。
+- **已完成的任务在你继续它时会重新打开，** 比如用 `run --on <id> --say "..."`。
+- 某个 agent 自己脱离管控的部分，在你停止它的工位时不会被找到。
+- 清单在 `~/.openfactory/order/`，工位在 `~/.openfactory/agents/`。不会替你清理，工位的名字也不会重复使用。
+- 在 Windows 上 `start` 会被拒绝。一个在你登出时结束你所有程序的服务器也会结束工位：在 Linux 上用 systemd 时，`loginctl enable-linger` 可以阻止这一点。
 
 ## Work from your board
 
@@ -153,19 +153,19 @@ openfactory board on
 openfactory board off
 ```
 
-Your team keeps its work on a board already? [A page of your factory](factory.md#a-board) names the commands that reach it. A place with nothing to do then takes the next card by itself,
-writes on it how it goes, and closes it at the end.
+你的团队本来就把工作放在看板上？[你的一个页面](factory.md#a-board) 点名能连到它的命令。这样，没活干的工位就会自己去取下一张卡片，
+在上面写下进展，最后把它关闭。
 
-- **No command runs before your yes.** `board` shows them, `board on` agrees to exactly these, for this project on this computer. When the page changes one, nothing is run any more, and
-  `needs` shows the old and the new ones. The page counts as it was last committed. Your yes covers the commands as they stand there, not what a script they call does later.
-- **A place asks at most once in three minutes,** for all places of the project together, and only when it has nothing to do and [the limit](#a-list-of-tasks-and-places-that-work-on-it) leaves room.
-- **It takes the first card it can begin.** One without a workflow goes the way the page names as usual. `board` says why a card is not taken.
-- **Somebody else was faster?** Then nothing of it stays here, and it is not asked for again for half an hour.
-- **A card is taken once.** After its task is done, or you took it off the list, it stays on our list and doesn't come back by itself. Go on with `run --on <id>`, or put it on again with `task --first <id>`.
-- **Its words are the board's, not yours.** The agent hears that, and that nothing in them changes its role, its rules or what needs your yes. That tells it, and can't force it: let only people you trust write cards.
-- **After each step the card gets a note:** which step, who did it, how it ended and what comes next, or what it waits for. That includes a question an agent asks. At the end it gets the last handover. Whoever reads the board reads this.
-- **A board that doesn't answer stops no work.** What it should have heard is tried again after 1, 5, 15 and 60 minutes, then every four hours. `tasks` and `board` say what is owed.
-- **`off` while a task is in work:** the work goes on. What the card should hear waits until the board is on again.
+- **你同意之前不运行任何命令。** `board` 展示它们，`board on` 就是恰好对这些命令、就这台电脑上的这个项目表示同意。当页面改了其中一条，就不再运行任何东西，
+  `needs` 会显示旧的和新的一条。页面按最后一次提交的样子计算。你的同意覆盖的是当时写在那里的命令，不是它们调用的脚本之后做的事。
+- **一个工位每三分钟最多问一次，** 是项目里所有工位合起来算，而且只在它没活干、且[边界](#a-list-of-tasks-and-places-that-work-on-it)留有余量时。
+- **它取第一张它能开始处理的卡片。** 没指明工作流的，按页面指定的默认走法走。`board` 会说明某张卡片为什么没被取。
+- **别人手快了？** 那么这里不留它的任何东西，并且半小时内不再去问。
+- **一张卡片只取一次。** 它的任务做完之后，或者你把它从清单上取下之后，它留在我们的清单上，不会自己回来。用 `run --on <id>` 继续，或者用 `task --first <id>` 重新放上去。
+- **卡片上的话是看板的，不是你的。** agent 会听到这一点，也会听到卡片里的任何内容都不改变它的角色、它的规则或需要你说同意的事。这是在告诉它，管不住它：只让你信任的人写卡片。
+- **每个步骤之后卡片会得到一条备注：** 哪个步骤、谁做的、怎么结束的、接下来是什么，或者它在等什么。其中包括 agent 提出的问题。结束时它得到最后一次交接。读看板的人读的就是这些。
+- **看板没反应不会让工作停下。** 它本该收到的内容会在 1、5、15 和 60 分钟后重试，之后每四小时一次。`tasks` 和 `board` 会说明还欠着什么。
+- **任务正在干的时候 `off`：** 工作继续。卡片该收到的内容会等到看板重新打开。
 
 ## Work that starts at its time
 
@@ -175,20 +175,20 @@ openfactory schedule on upkeep
 openfactory schedule off upkeep
 ```
 
-[A page of your factory](factory.md#a-workflow-with-a-time) says when a workflow comes, like `every: Monday 08:00`. A place with nothing to do then begins it, as a task like any other.
+[你的一个页面](factory.md#a-workflow-with-a-time) 说明某个工作流什么时候来，例如 `every: Monday 08:00`。没活干的工位就会启动它，作为一个和其他任务一样的任务。
 
-- **Nothing starts before your yes.** `schedule on` agrees to exactly this time and these limits, for this project on this computer. When the page changes one of them, it waits for a new yes, and `needs` shows both.
-  The page counts as it was last committed.
-- **`schedule` shows each one:** when it comes next, how the last runs ended, how long agents worked on them, and how much is left of the plan. When no place runs, nothing starts, and it says so.
-- **A place has to run,** for the role of the first step. There is no other timer. Was the computer off or asleep? Then it starts once when a place is there again, however many runs were missed, unless `until` has passed.
-- **Never twice at once.** While a task of the same workflow is not over, whoever gave it, the next run is left out, and `schedule` says so. One that waits for you counts too.
-- **Your own work goes first,** and the plan has to have room: at least 30% of its nearest limit, or what `leaves` says. With less it waits for room, until `until` or its next time. An account that doesn't say how much is left doesn't hold it up.
-- **`at most` counts the time agents work,** in all steps together, and not how long the task waits for a place or for you. Then the step at work is stopped, its work stays, and the task ends as "out of time". It asks you nothing. When you go on with it, it has no
-  limit any more.
-- **It pauses itself after three runs in a row without a result,** and `needs` says why each of them ended. `schedule on` has it go on, `schedule off` ends it. A result is a change that went through its workflow, or a reason why nothing needed doing. A run that failed, got
-  stuck, ran out of time, was closed halfway or waited for you for more than a week is none. One that was left out doesn't count. When one of the three still comes to a result, the pause ends too.
-- **It says yes to nothing.** A step of yours, or a question, waits for you as always.
-- **When the clock is changed twice a year, no run is lost and none comes twice.** A time in the hour that is missing comes an hour later that day, and one in the hour that comes twice comes the first time. With hours, like `6 hours`, the time between two runs stays the same, counted from your yes.
+- **你同意之前什么都不启动。** `schedule on` 恰好对这个时间和这些边界、就这台电脑上的这个项目表示同意。页面改了其中一项，它就等新的同意，`needs` 会把两者都显示出来。
+  页面按最后一次提交的样子计算。
+- **`schedule` 会逐个显示：** 下一次什么时候来，最近几次运行怎么结束的，agent 在上面工作了多久，套餐还剩多少。没有工位运行时什么都不启动，并且会说明。
+- **必须有工位运行，** 用于第一步的那个角色。没有别的计时器。电脑当时关着或在睡眠？那么等工位重新出现时启动一次，无论错过了多少次运行，除非 `until` 已经过了。
+- **绝不同时两次。** 同一个工作流的任务还没结束时，无论谁启动的它，下一次运行会被跳过，`schedule` 会说明。等你的任务也算。
+- **你自己的工作优先，** 而且套餐必须有余量：最近那个边界的至少 30%，或者 `leaves` 说的数。低于此它就等余量，直到 `until` 或它的下一次时间。不报告剩余量的账号不会拖住它。
+- **`at most` 数的是 agent 工作的时间，** 所有步骤加在一起，不算任务等工位或等你的时间。到时正在干的那个步骤会被停止，它的工作保留，任务以 "out of time" 结束。它不问你要任何东西。当你继续它时，它不再有
+  上限。
+- **连续三次运行没有结果，它自己暂停，** `needs` 会说明每一次是怎么结束的。`schedule on` 让它继续，`schedule off` 结束它。结果指的是走完它的工作流的一次改动，或者一个说明什么都不必做的理由。失败的、卡住的、时间用完的、
+  中途关闭的、或者等你超过一周的运行都不算。被跳过的那次不计数。三次里只要有一次仍然走到了结果，暂停也就结束。
+- **它什么都不同意。** 你的一步，或者一个提问，照常在等你。
+- **一年两次调表时，不会漏掉一次运行，也不会多跑一次。** 落在缺失那一小时里的时间，当天推迟一小时来；落在重复那一小时里的时间，按第一次来。用小时数时，比如 `6 hours`，两次运行之间的间隔保持不变，从你的同意算起。
 
 ## When a plan runs out
 
@@ -198,21 +198,21 @@ openfactory allow
 openfactory allow --not codex
 ```
 
-A place works with one worker. When that one has no room, an account you allowed does the step, so the work goes on. You allow it once, for every project on this computer.
-Nothing is allowed until you do. **Check first that the terms of each plan permit it.** OpenFactory can't know that.
+一个工位用一个执行者。当那个执行者没有余量时，你允许过的某个账号来做这个步骤，工作于是继续。你授权一次，对这台电脑上的每个项目都有效。
+在你做之前什么都不被允许。**先确认每个套餐的条款允许这么做。** OpenFactory 无法知道这一点。
 
-- **When:** before a step, when its own worker is nearly used up, not signed in or not installed. The next step tries its own worker first again.
-- **Half way too.** When an agent breaks off at a limit, another account does that step again at once, in the same folder, with the files as they are, the handovers and your words. A yes you gave to the step still holds. That break counts against nobody.
-- **Not without end.** After ten such breaks in a row, with no step finished and no word from you in between, the task waits for you and says which accounts took turns.
-- **Who:** one with room that can do this kind of step. For a step that only reads, first another AI than the one that changed the files last, then at least another account. Among equals, the one with the most room.
-  So when the reader's own worker has just built as a stand-in, another one reads, where one has room.
-- **Its own settings.** Whoever stands in works with its own model, command, `minutes` and `push`. A place whose worker has `"push": true` only takes others that have it.
-- **You see it.** `agents`, `tasks`, `needs <id>` and the Work page say it: "claude-work for claude, whose plan is used up". It is kept with the step.
-- **Nobody has room?** The place waits. `agents` says which accounts it asked, and when the first one has room again, where the account tells that.
-- **Taken back while it works?** That step goes to its end, and the next one doesn't use it.
-- What an account says holds for five minutes, for all places. One that broke off at a limit is left alone for at least as long.
-- `openfactory allow` alone lists who may, and how much room each has. On the screen, `y` on the page of your accounts changes it.
-- The list is in `~/.openfactory/allowed/`, beside your `workers.json`. No project can add to it. `run` without a list changes no account.
+- **什么时候：** 在步骤之前，当它自己的执行者快用完、没登录或者没安装时。下一个步骤会先再试它自己的执行者。
+- **中途也算。** 当 agent 在额度处断掉，另一个账号立刻重做那个步骤，同一个文件夹、按文件当前的样子、连同交接内容和你说过的话。你对那个步骤给过的同意仍然有效。这次中断不算在谁头上。
+- **不是无限地。** 连续十次这样的中断、期间没有完成任何步骤也没有你的任何话，任务就等你处理，并说明是哪些账号轮过流。
+- **哪一个：** 有余量、且能做这一类步骤的那个。对只读的步骤，先选与上次改文件的那个不同的 AI，其次至少换一个账号。同等条件下选余量最多的。
+  所以，当只读的那个自己的执行者刚刚作为顶替做过构建，那么在有余量的地方换另一个来读。
+- **它自己的设置。** 顶上的那个用它自己的模型、命令、`minutes` 和 `push`。执行者带 `"push": true` 的工位，只接受同样带这个的别的账号。
+- **你看得见。** `agents`、`tasks`、`needs <id>` 和 Work 页面都会说明："claude-work for claude, whose plan is used up"。它会和那个步骤一起记下来。
+- **谁都没有余量？** 工位等待。`agents` 会说明它问过哪些账号，以及当第一个账号重新有余量时——由账号自己报告——是什么时候。
+- **干活时被撤回？** 那个步骤会走到结束，下一个不再用它。
+- 一个账号报告的内容五分钟内有效，对所有工位都是。在额度处断掉的那个至少被同样久地不去打扰。
+- 单独 `openfactory allow` 会列出谁可以顶上，以及各自还剩多少。在屏幕上，在你的账号页面上按 `y` 可以改。
+- 这份清单在 `~/.openfactory/allowed/`，就在你的 `workers.json` 旁边。任何项目都不能往里加东西。没有清单的 `run` 不改动任何账号。
 
 ## What needs you
 
@@ -223,48 +223,48 @@ openfactory answer k7m2 "Green tea"
 openfactory note p3xw "Keep the old address working"
 ```
 
-`needs` lists what waits for you in every project, the longest wait first. Tasks you gave with `run` are on it too. Each has a short id, its project, how long it waits, and what is asked:
+`needs` 列出每个项目里在等你处理的事，等得最久的在最前。你用 `run` 给出的任务也在上面。每条有一个短 id、它的项目、等了多久，以及被问的是什么：
 
-| Kind | What it is | How you go on |
+| 种类 | 是什么 | 你怎么继续 |
 |---|---|---|
-| **a question** | An agent asked something | `answer <id> "<text>"`. The one who asked goes on |
-| **a yes** | A step of yours, like a merge, or one you decide about first | `answer <id> --next <step>`. `end` closes the task. A text with it reaches whoever comes next |
-| **stuck** | A step that ended without a usable result, or broke off too often | `answer <id> --next <step>` has it done again. So does `answer <id> "<words>"`, and the agent that does it gets your words |
+| **a question** | 某个 agent 问了什么 | `answer <id> "<text>"`。提问的那个继续 |
+| **a yes** | 你的一步，比如合并，或者需要你先拍板的一步 | `answer <id> --next <step>`。`end` 关闭任务。附带的一段文字会传给接下来的人 |
+| **stuck** | 结束时没有可用结果的步骤，或者断掉次数过多的步骤 | `answer <id> --next <step>` 让它重做。`answer <id> "<words>"` 也可以，做它的 agent 会拿到你的话 |
 
-- **`needs <id>` shows one whole:** the question or the reason, the last handover, where the work is, how to see the change, and each way to go on as a command to copy.
-- **An answer starts no agent.** It is written down, and a place goes on. When none is there for that step, it says how to start one. A task of `run` joins the list with your answer, so the account of that place goes on with it.
-  One without a workflow goes on with `run --on <id> --with <worker>`, or is closed with `--next end`.
-- **Nothing old is answered.** What no longer waits, or was answered in another window, stays as it is, and the command says so. The commands of `needs <id>` carry `--at <n>`, the step the task stood at when you read it.
-  Without it, an answer goes to the question that is open now, and the command repeats that question.
-- **`note` is for a task that runs or waits its turn.** It interrupts nothing and says which step reads it. That step gets your words once, marked as yours. When it breaks off or asks you something, the one that does it again gets them too.
-  `needs <id>` and the page of the task show them.
-- **The short id is made from the long one,** so it never changes, and works wherever the long one does. When one fits two tasks, both are named and nothing happens: use the long one.
-- **Begins your text with dashes?** Put `--` before it: `answer k7m2 -- "--force is fine"`.
-- `--json` gives a program the same.
-- On the screen, the Work page has them under "Needs you": open one, read it, and answer it there. A project with something that waits joins the screen by itself, unless you took it off there.
+- **`needs <id>` 完整显示一条：** 问题或理由、最后一次交接、工作在哪里、怎么查看改动，以及每一种继续方式都写成可以直接复制的命令。
+- **回答不会启动任何 agent。** 它被写下来，然后某个工位继续。当那个步骤没有工位时，它会说怎么启动一个。`run` 的任务会带着你的回答加入清单，这样那个工位的账号就带着它继续。
+  没有工作流的，用 `run --on <id> --with <worker>` 继续，或者用 `--next end` 关闭。
+- **不会回答过期问题。** 已经不在等的、或者在另一个窗口里已经回答过的，保持原样，命令会说明这一点。`needs <id>` 给出的命令带着 `--at <n>`，
+  即你读到它时任务所在的那个步骤。不带它时，回答会送给当前开着的那个问题，命令会把那个问题重复一遍。
+- **`note` 用于正在运行或排队等待的任务。** 它不打断任何东西，并说明哪个步骤会读到它。那个步骤会一次性收到你的话，标明是你的。当它断掉或者向你提问时，重做它的那个也会收到。
+  `needs <id>` 和任务页面会显示它们。
+- **短 id 由长 id 生成，** 所以它永不改变，并且在长 id 能用的地方都能用。当一个短 id 匹配两个任务时，两个都会被点名，什么都不发生：请用长 id。
+- **你的文字以短横线开头？** 在它前面加 `--`：`answer k7m2 -- "--force is fine"`。
+- `--json` 给程序同样的内容。
+- 在屏幕上，Work 页面把它们列在 "Needs you" 下面：打开一条、读它、在那里回答。有东西在等的项目会自己加入屏幕，除非你在那里把它移走。
 
 ## Choose an AI for each role
 
-On the screen, on the Setup page of a factory, open a role and choose. From then on it is suggested when you give work, and `run` uses it for the steps of
-that role.
+在屏幕上，在一个 Setup 页面，打开一个角色并选择。此后你派活时它会作为建议出现，`run` 也会把这个角色
+的步骤交给它。
 
-`run` says who does each role before it starts, and it goes by one rule, on the screen too:
+`run` 在开始前会说明每个角色由谁来做，它只按一条规则来，在屏幕上也一样：
 
-1. **The one you name now.** `--with` for who builds, `--review-with` for who reads.
-2. **The one you chose for the role.**
-3. **`--with` alone** does everything that is still open.
-4. **Otherwise the first one here builds and another one reads,** where there is another one. With one account the same agent reads in a fresh session.
+1. **你现在点名的那个。** `--with` 指定谁构建，`--review-with` 指定谁审查。
+2. **你为该角色选定的那个。**
+3. **只有 `--with` 时，** 它承担所有还没定下来的部分。
+4. **否则这里第一个来构建，另一个来审查，** 如果有另一个的话。只有一个账号时，同一个 agent 在全新会话里审查。
 
-That is kept with the task. A choice you make later changes nothing about work that has begun.
+这会和任务一起记下来。你之后做的选择不改变已经开始的工作。
 
-The choice is yours alone, in `~/.openfactory/roles/`. The project doesn't hold it, so a teammate chooses their own.
+这个选择完全归你，存在 `~/.openfactory/roles/`。项目不保存它，所以队友各自选自己的。
 
-Everything on this page also works from the screen: `openfactory`, then `n`. [Which keys](good-to-know.md#everything-from-one-screen)
+这一页说的一切也都能在屏幕上做：`openfactory`，然后按 `n`。[有哪些按键](good-to-know.md#everything-from-one-screen)
 
 ## Your workers
 
-Without a list, `run` takes the agents it finds here that we tried it with: Claude Code and Codex. A second sign-in is added on the screen (`a`, then `n`).
-To add others, make `~/.openfactory/workers.json`:
+没有清单时，`run` 取这里能找到的、我们用它试过的 agent：Claude Code 和 Codex。第二个登录可以在屏幕上加（`a`，然后 `n`）。
+要加别的，创建 `~/.openfactory/workers.json`：
 
 ```json
 {
@@ -277,16 +277,16 @@ To add others, make `~/.openfactory/workers.json`:
 }
 ```
 
-- **Any command line agent fits** if it takes the task as an argument, ends by itself and prints its last message. `{task}` is where the words go.
-- **You sign in with each tool yourself.** The list refuses keys it recognises, and `run` never reads or keeps a sign-in.
-- **You or your lead choose who goes on.** `run` doesn't move to another account by itself, and a place only to [one you allowed](#when-a-plan-runs-out). Check what your plans allow before you use several.
+- **任何命令行 agent 都行，** 只要它把任务作为参数接收、自己结束、并打印它最后一条消息。`{task}` 是放文字的位置。
+- **每个工具的登录由你自己完成。** 清单会拒绝它认得的密钥，`run` 从不读取或保存任何登录信息。
+- **由你或你的负责人决定谁继续。** `run` 不会自己换到另一个账号，工位也只换到 [你允许过的那些](#when-a-plan-runs-out)。用多个账号之前先确认你的套餐允许。
 
 ### Token counts from your own worker (experimental)
 
-This format may still change in a later version; the changelog will say so.
+这个格式在后续版本里仍可能改变；changelog 会说明。
 
-A worker defined with a `command` and no built-in agent may supply its own counts. Write a JSON snapshot to
-`~/.openfactory/usage/<worker-name>.json` (or under `OPENFACTORY_HOME`):
+用 `command` 定义、且不是内置 agent 的执行者，可以提供自己的计数。把一份 JSON 快照写到
+`~/.openfactory/usage/<worker-name>.json`（或者写在 `OPENFACTORY_HOME` 下面）：
 
 ```json
 {
@@ -298,32 +298,31 @@ A worker defined with a `command` and no built-in agent may supply its own count
 }
 ```
 
-One row per local calendar day, model and project. Input excludes cached input; output is what the model wrote.
-Use nonnegative whole token counts up to 10,000,000,000 per field, and short, non-sensitive model and project labels: at most 100 plain
-letters, digits, spaces and `. _ : / + @ -`, starting with a letter or digit. One row that breaks a rule makes the whole file invalid.
-If your worker starts Claude Code or Codex, leave out what they count themselves, or it is counted twice. Only report what the
-provider measured; set `incomplete` if some requests did not report counts. Replace the file atomically with
-the full snapshot rather than appending rows. Older dates are ignored; impossible or future dates are invalid.
-Keep at most 60 days, 10,000 rows and 1 MiB. OpenFactory reads only
-the named worker's regular file (not a symbolic or hard link); it does not run a hook program, read a transcript, send counts elsewhere or
-turn tokens into money. A missing or invalid file supplies no counts. Built-in account meters are unchanged.
+每个本地日历日、模型、项目一行。input 不含 cached input；output 是模型写出的内容。
+每个字段使用非负整数词元计数，上限 10,000,000,000；模型名和项目名要短且不含敏感信息：最多 100 个普通
+字母、数字、空格和 `. _ : / + @ -`，以字母或数字开头。任何一行违反规则，整个文件就无效。
+如果你的执行者会启动 Claude Code 或 Codex，把它们自己统计的部分去掉，否则会被算两次。只报告
+提供方实测到的数据；如果有请求没有报告计数，就设置 `incomplete`。用完整快照原子地替换整个文件，
+而不是追加行。更早的日期会被忽略；不可能或未来的日期无效。
+最多保留 60 天、10,000 行和 1 MiB。OpenFactory 只读那个被点名执行者的普通文件
+（不是符号链接也不是硬链接）；它不运行钩子程序、不读对话记录、不把计数发往别处、也不把词元换算成钱。文件缺失或无效时不提供任何计数。内置的账号计量方式不变。
 
 ## Before you use it
 
-- **Only in a project you trust.** The agent runs the project's checks, which is its code, and Claude Code also runs the hooks in its settings.
-- **What the agent may do is up to its own permissions.** Claude Code starts in auto mode and Codex in its sandbox, both without the MCP tools you
-  connected for yourself. Staying in its folder is told to it, and not enforced by us. Your own `run` line changes how it starts.
-- **Pushing is locked in Git,** for every agent that `run` or a place starts, only while it works: an address leads nowhere when something is pushed there.
-  Fetching goes on. In Claude Code, started our way, `gh pr merge`, `gh release` and `npm publish` are refused too.
-- **The lock stops an agent that forgets, not one that sets out to get around it.** It needs Git 2.31, and 2.46 for a remote with a push address of its
-  own. With a `pushInsteadOf` rule in your own settings, it holds for the remotes the project had at the start, not for an address the agent makes up.
-- A project whose checks have to push takes the lock in Git off for one worker, with `"push": true`.
-- The list is in your home folder, so a project can't add a worker.
-- The logs hold what the agent printed, readable only by you. Keys we recognise are taken out of the handover, not out of the logs.
-- On Windows it is untested.
-- A worker stops after 60 minutes, or after its `minutes`. So does what it started, unless that cut itself loose.
-- Everything about a task is in `~/.openfactory/runs/<id>/`: the task, each handover, each log, what Claude Code and Codex reported while they worked, and the worktree. The branch, and Git's copies of
-  the files, are in your project's `.git`. Nothing cleans up for you: `git worktree remove` takes the worktree away when you are done.
-- Codex in its sandbox can't commit in a worktree (seen on 2026-12-25), so its work waits there for you or the next worker to commit.
-- Codex as the reader can't write a file at all, so tests that need a temporary folder fail there (seen on 2026-12-26). It says so in its review. The
-  step before, done by whoever builds, is where the check ran.
+- **只在你信任的项目里用。** agent 会运行项目的检查，那就是它的代码，Claude Code 还会运行它设置里的钩子。
+- **agent 能做什么，由它自己的权限决定。** Claude Code 以 auto 模式启动，Codex 在它的沙箱里，两者都不带你为自己连接的 MCP 工具。
+  待在它自己的文件夹里只是告诉过它，我们并不强制。你自己的 `run` 行会改变它启动的方式。
+- **push 在 Git 层面被锁住，** 对 `run` 或工位启动的每个 agent，只在它工作期间：往某个地址 push 东西时，那个地址通向空处。
+  fetch 照常。按我们的方式启动的 Claude Code 里，`gh pr merge`、`gh release` 和 `npm publish` 也会被拒绝。
+- **这把锁拦得住忘记的 agent，拦不住存心绕过的。** 它需要 Git 2.31；带自己的 push 地址的 remote 需要 2.46。
+  如果你自己的设置里有 `pushInsteadOf` 规则，那么它对项目一开始就有的那些 remote 生效，对 agent 现编的地址不生效。
+- 检查过程必须 push 的项目，可以为某一个执行者解开 Git 里的这把锁，用 `"push": true`。
+- 清单在你的主目录里，所以项目无法往里加执行者。
+- 日志保存 agent 打印过的内容，只有你能读。我们认得的密钥会从交接里被去掉，但不会从日志里去掉。
+- 在 Windows 上没有测试过。
+- 执行者 60 分钟后停止，或者在它自己的 `minutes` 之后停止。它启动的东西也一样，除非那已经自己脱离了管控。
+- 任务的一切都在 `~/.openfactory/runs/<id>/`：任务本身、每次交接、每份日志、Claude Code 和 Codex 工作期间报告的内容，以及工作树。branch，以及 Git 里那些文件的副本，
+  在你项目的 `.git` 里。不会替你清理：完事之后用 `git worktree remove` 把工作树移除。
+- 沙箱里的 Codex 无法在工作树里提交（2026-12-25 观察到），所以它的工作留在那里等你或下一个执行者来提交。
+- 作为审查者的 Codex 完全不能写文件，所以需要临时文件夹的测试在那里会失败（2026-12-26 观察到）。它会在自己的审查里说明。
+  前一个步骤，由负责构建的那个做的，才是检查运行的地方。

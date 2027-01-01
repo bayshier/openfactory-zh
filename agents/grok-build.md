@@ -1,29 +1,29 @@
 # Grok Build (with Cursor)
 
-How Grok Build does what [the standard](../STANDARD.md) asks. Cursor's docs now lead here, and the product still reads
-`.cursor/`. Checked against https://docs.grok.com/build on 2026-12-24.
+Grok Build 如何做到 [标准](../STANDARD.md) 所要求的事。Cursor 的文档现在在这里领头，而这个产品仍然读
+`.cursor/`。Checked against https://docs.grok.com/build on 2026-12-24.
 
-| The standard asks for | In Grok Build |
+| 标准要求什么 | 在 Grok Build 里 |
 |---|---|
-| Instructions | `AGENTS.md`. The terminal reads `CLAUDE.md` too. |
-| Rules for one part of the code | `.cursor/rules/<topic>.mdc` with `globs`, or an `AGENTS.md` in that folder. The app ignores a plain `.md` in `.cursor/rules/`. |
-| Repeatable jobs | `.agents/skills/` or `.cursor/skills/` in the app, `.grok/skills/` in the terminal |
-| Safe actions run, risky ones stop | `.cursor/permissions.json` lists what runs without a click. Hooks in `.cursor/hooks.json` can refuse. The terminal's default mode works only from the person's own `~/.grok/config.toml`. |
-| The team's tools | `.cursor/mcp.json`. The terminal reads it too. |
-| A second agent reviews | Bugbot, switched on per repo in the dashboard. Its rules go in `.cursor/BUGBOT.md`. |
-| Upkeep on a schedule | Automations, at https://cursor.com/automations. They don't show in the repo. |
-| Work with the laptop closed | Cloud agents, set up in `.cursor/environment.json` |
+| 指令 | `AGENTS.md`。终端也会读 `CLAUDE.md`。 |
+| 针对某一部分代码的规则 | 带 `globs` 的 `.cursor/rules/<topic>.mdc`，或者那个文件夹里的一个 `AGENTS.md`。应用会忽略 `.cursor/rules/` 里一个普通的 `.md`。 |
+| 可重复的活 | 应用里的 `.agents/skills/` 或 `.cursor/skills/`，终端里的 `.grok/skills/` |
+| 安全的动作直接跑，危险的停下 | `.cursor/permissions.json` 列出哪些不用点击就能运行。`.cursor/hooks.json` 里的 hook 可以拒绝。终端的默认模式只在本人自己的 `~/.grok/config.toml` 里生效。 |
+| 团队的工具 | `.cursor/mcp.json`。终端也会读它。 |
+| 由第二个 agent 审查 | Bugbot，在 dashboard 里按仓库开启。它的规则放在 `.cursor/BUGBOT.md`。 |
+| 按计划做维护 | Automations，在 https://cursor.com/automations。它们不会出现在仓库里。 |
+| 合上电脑也能干活 | 云端 agent，在 `.cursor/environment.json` 里设置 |
 
-**Its hook for [the rules of a factory](../docs/factory.md#a-rule-that-holds-by-itself)**
-- Read on 2026-12-30, https://docs.grok.com/build/agents-window/hooks and https://docs.grok.com/build/features/hooks: `preToolUse` in `.cursor/hooks.json` runs for `Shell`, `Write` and `Delete`, from the top of the project. The app refuses with
-  `{"permission":"deny"}`, the terminal with `{"decision":"deny"}`, and both with exit code 2. A crash or the end of its time lets the action go on. The terminal reads the file of the app too, once the person trusts the folder with `/hooks-trust`.
-- Not said there: how the path of a file is called in `Write` and `Delete`, so the script takes any of the usual names.
-- When it is allowed, the script prints nothing and ends with code 0. In the app an answer that is no JSON or doesn't have the right form blocks, whatever `failClosed` says, and `permission` is not marked optional, so `{}` could block everything.
-  No output blocks only with `failClosed`, which our entry doesn't set. In the terminal only a `deny` blocks.
-- **Not tried by us.**
+**它的 hook 与 [factory 的规则](../docs/factory.md#a-rule-that-holds-by-itself)**
+- 2026-12-30 查阅，https://docs.grok.com/build/agents-window/hooks 和 https://docs.grok.com/build/features/hooks：`.cursor/hooks.json` 里的 `preToolUse` 会为 `Shell`、`Write` 和 `Delete` 运行，从项目顶层开始。应用用
+  `{"permission":"deny"}` 拒绝，终端用 `{"decision":"deny"}` 拒绝，两者也都用退出码 2 拒绝。崩溃或超时会让动作放行。终端也会读应用的那个文件，前提是本人用 `/hooks-trust` 信任了那个文件夹。
+- 那里没说的：在 `Write` 和 `Delete` 里文件的路径叫什么，所以脚本会接受任何一个常见的名字。
+- 当它被允许时，脚本什么都不打印，以退出码 0 结束。在应用里，一个不是 JSON 或形式不对的回答会拦截，无论 `failClosed` 怎么说，而 `permission` 没被标为可选，所以 `{}` 可能拦截一切。
+  没有输出只在设了 `failClosed` 时才拦截，而我们的那条没有设它。在终端里只有 `deny` 会拦截。
+- **我们没有试过。**
 
-**Work by itself**
-- By itself in a chat (`shift tab`): `--permission-mode auto`. Read on 2026-12-31, https://docs.grok.com/build/features/permissions and the user guide in xai-org/grok-build: a classifier approves what is safe. Where nobody can answer, as in a chat here, a call it doesn't approve fails, and Grok is told so. **Not tried by us.**
+**自己干活**
+- 在对话里让它自己干活（`shift tab`）：`--permission-mode auto`。2026-12-31 查阅，https://docs.grok.com/build/features/permissions 以及 xai-org/grok-build 里的用户指南：一个分类器会批准安全的东西。在没人能回答的地方，比如这里的一次对话，一个它不批准的调用会失败，而 Grok 会被告知这一点。**我们没有试过。**
 
 ## What the audit reads
 

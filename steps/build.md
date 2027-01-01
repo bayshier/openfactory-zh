@@ -1,14 +1,12 @@
-# Building each row
+# 逐条构建
 
-Read only the rows you are changing. How your agent does each is in its own guide.
+只读你要改的那些行。你的 agent 具体怎么做每一条，在它自己的指南里。
 
-## A first setup, whole
+## 一次完整的首次设置
 
-`openfactory setup` made one `AGENTS.md` that can hold six rows. Fill every line in angle brackets from the project and leave none. Keep the
-headings, since people and the audit look for them. "How we work" and "Ask first" hold as they are: add this project's own examples, and change
-a line only where the project already works another way.
+`openfactory setup` 生成了一个能容纳六行的 `AGENTS.md`。把每一行尖括号都按项目填上，一行都别留。保留那些标题，因为人和审计都会来找它们。"How we work" 和 "Ask first" 原样保留：加上本项目自己的例子，只在项目本就以别的方式运作之处改一行。
 
-The other rows are a CI job that runs the tests (`fresh-copy`), and `upkeep` and `tools`, which a person can answer:
+其余各行是一个跑测试的 CI 任务（`fresh-copy`），以及 `upkeep` 和 `tools`，这两条由人来回答：
 
 ```json
 {
@@ -19,80 +17,60 @@ The other rows are a CI job that runs the tests (`fresh-copy`), and `upkeep` and
 }
 ```
 
-That goes in `.openfactory.json` in the top folder. Use `yes` instead of `skip` for something that really runs elsewhere, and say
-where.
+这放在根目录的 `.openfactory.json` 里。对某样确实在别处运行的东西，用 `yes` 代替 `skip`，并说明在哪里。
 
-Only the person's own words, or a place in the project that says it, make an answer. The docs and history may name schedules and tools. Point to the place
-that already lists them and give facts with a date ("it opened a change on 20 December"). Never write "the only one" or "is
-switched on": nobody updates that line when it stops being true.
+只有对方自己的话，或项目里写明这一点的地方，才构成一个回答。文档和历史可能点名了定时任务和工具。指向那个已经列出它们的地方，并给出带日期的事实（"它在 12 月 20 日开了一个变更"）。绝不要写 "the only one" 或 "is switched on"：当它不再属实时，没人会去更新那一行。
 
 ## upkeep
 
-Only after the check passes in a fresh copy, and only once the person said yes to it. In a setup, put it under "Waiting on you": **one** job, picked
-from what the audit found:
+只有在检查于一份全新副本里通过之后，且只有在对方对它说了同意之后。在一次设置里，把它放在 "Waiting on you" 之下：**一个**任务，从审计找到的东西里挑：
 
-| Job | Prompt |
+| 任务 | 提示 |
 |---|---|
-| Flaky tests | Find our flaky tests from recent CI runs and fix the root causes. Never skip or delete a test. |
-| Dead code | Find code nothing uses, prove it is unused, and remove it. |
-| Old docs | Compare the docs and AGENTS.md with what changed this week, and fix what is no longer true. |
-| Slow checks | Find the slowest part of CI and make it faster without running fewer checks. |
-| Crashes | Try unusual inputs on the main flows, and fix what breaks. |
+| 不稳定的测试 | 从最近的 CI 运行里找出我们不稳定的测试，修好根因。绝不跳过或删除一个测试。 |
+| 死代码 | 找出没人用的代码，证明它未被使用，然后移除它。 |
+| 过时的文档 | 把文档和 AGENTS.md 与本周的改动对照，修好不再属实的部分。 |
+| 缓慢的检查 | 找出 CI 最慢的部分，在不减少检查的前提下让它更快。 |
+| 崩溃 | 在主流程上试不寻常的输入，修好会坏的东西。 |
 
-End each with: *Check your work the way AGENTS.md says. Open one pull request with what you found, what you changed and how
-you checked it. If nothing needs doing, change nothing.*
+每一条都以这句结尾：*按 AGENTS.md 说的方法检查你的工作。开一个 pull request，写清你发现了什么、改了什么、以及你怎么检查的。如果无事可做，就什么都不改。*
 
-It runs on the person's own plan and under their name. Say so, and get a yes to this exact job.
+它按对方自己的套餐、在他们名下运行。说明这一点，并针对这个确切的任务取得一个同意。
 
 ## tools
 
-Where are the answers when something breaks: errors, logs, data, chat, documents? Name one or two worth connecting, read-only where the
-tool allows it, under "Waiting on you". A shared connection goes in the repo with a variable in place of any key. Something that runs nowhere, like a
-library, needs none: say what shows that, and give them the `skip` from above.
+出问题时答案在哪里：错误、日志、数据、对话、文档？点名一两个值得连接的，在工具允许的范围内只读，放在 "Waiting on you" 之下。一个共享的连接放进仓库，用一个变量代替任何密钥。某样哪儿都不运行的东西，比如一个库，不需要任何连接：说明是什么表明了这一点，并把上面的 `skip` 给他们。
 
 ## principles
 
-Three short pages, or three headings in `AGENTS.md` for a small project, only where nothing says it yet:
+三页短文，或一个小项目里 `AGENTS.md` 中的三个标题，只在尚无东西说明之处：
 
-- **Product:** who it is for, what it must do well, what it won't do.
-- **Design:** how it should look, read and behave. For a library, that is its interface.
-- **Security:** what needs protecting, from whom, and which risks are accepted. Say what is *not* a concern too.
+- **Product：** 它给谁用，必须做好什么，不会做什么。
+- **Design：** 它应当看起来、读起来、行为上如何。对一个库，那就是它的接口。
+- **Security：** 什么需要保护、防谁、以及接受哪些风险。也说清什么*不是*顾虑。
 
-Draft from the README and the code, and mark every guess *(guess)*. Name those lines in your report, so the person can correct them. Say in `AGENTS.md`
-when to read each page: a page no agent is told about may as well not exist.
+从 README 和代码起草，把每一处猜测标为 *(guess)*。在你的报告里点名那些行，好让对方纠正。在 `AGENTS.md` 里说明何时该读每一页：一个没被告知任何 agent 的页面，等于不存在。
 
 ## instructions
 
-- Fix what is false before adding anything. When something points to a file that isn't there, remove the pointer unless you know
-  what the file should do. Never add an empty file so the audit passes, and never delete a settings file
-  because some of its lines are wrong. A wrong command costs more than a missing one.
-- What every agent needs goes in `AGENTS.md`. An agent that reads another file imports it, for example a `CLAUDE.md` with the
-  one line `@AGENTS.md`. When a project already keeps everything in `CLAUDE.md`, leave it there.
-- It holds what the code can't show: commands, traps, decisions. Leave out folder listings and dependency lists. Aim for under
-  200 lines, and put what one part of the code needs next to that part.
-- Turn recipes into the result wanted: "Find the cause, fix it, add a test that failed before".
-- Add this line, so the setup stays true:
+- 先修好假的，再添加任何东西。当某处指向一个不存在的文件，去掉那个指向，除非你知道那个文件该做什么。绝不为让审计通过而加一个空文件，也绝不因为某个设置文件有几行错了就删掉它。一个错的命令比一个缺的命令代价更大。
+- 每个 agent 都需要的东西放进 `AGENTS.md`。会读另一个文件的 agent 把它导入，例如一个只有一行 `@AGENTS.md` 的 `CLAUDE.md`。当一个项目已把一切放在 `CLAUDE.md` 里，就留在那儿。
+- 它承载代码显示不出的东西：命令、陷阱、决策。略去文件夹清单和依赖清单。目标控制在 200 行以内，把某一部分代码需要的东西放在那部分旁边。
+- 把配方转成想要的结果："找出原因，修好它，加一个之前会失败的测试"。
+- 加上这一行，好让设置保持属实：
 
-> When a person corrects you, a review finds a real problem, or a check fails for a reason you should have known, add the
-> missing fact to the file it belongs in, in the same pull request.
+> 当有人纠正你、一次审查发现一个真问题、或一个检查因你本该知道的原因失败时，把缺失的事实加进它所属的文件，就在同一个 pull request 里。
 
 ## safety
 
-Two lists. **Goes without asking:** reading, tests, builds, edits inside the project. **Ask first:** deleting data, sending
-messages, spending money, touching production, changing who has access. Write the second as an "Ask first" heading in
-`AGENTS.md`, with this project's own examples, and put what must never happen in the agent's own rules, which can refuse.
-Test each such rule by causing it. Never suggest turning permissions off. A rule that lets
-more run without a click is theirs to add: give them the text.
+两个清单。**无需询问即可做：** 读取、测试、构建、项目内的编辑。**先问：** 删除数据、发送消息、花钱、碰生产、改动谁有访问权。把第二个写成 `AGENTS.md` 里的一个 "Ask first" 标题，配上本项目自己的例子，并把绝不能发生的事放进该 agent 自己的规则里——规则能够拒绝。通过触发它来测试每一条这样的规则。绝不建议关闭权限。一条让更多东西无需点击就能运行的规则，由对方来加：把文本给他们。
 
 ## fresh-copy
 
-Clone the project to a temporary folder, follow the README and run the check. What was missing is the work: a setup step, a
-variable, a file that is only on one machine. Add the lockfile if there is none (the commit is theirs), and have CI run the tests.
+把项目克隆到一个临时文件夹，照着 README 运行检查。缺的东西就是工作：一个设置步骤、一个变量、一个只在一台机器上的文件。没有 lockfile 就加上（提交归他们），并让 CI 跑测试。
 
-The CI job for a first setup runs the one check command and nothing else. To keep the standard in CI too, name
-`openfactory check` in your report as its own job, once every row passes: before that it fails on every change. The file to copy is
-https://github.com/AgentlyLabs/openfactory/blob/v1.33.0/templates/openfactory.yml. The badge is that job's own, so it is only
-green when the check is:
+一次首次设置的 CI 任务只跑那一条检查命令，别的都不跑。要把标准也留在 CI 里，就在你的报告里把 `openfactory check` 列为它自己的任务，且要等每一行都通过之后：在那之前它每次改动都会失败。要复制的文件是
+https://github.com/AgentlyLabs/openfactory/blob/v1.33.0/templates/openfactory.yml。徽章是那个任务自己的，所以只有检查通过时它才是绿的：
 
 ```markdown
 [![OpenFactory](https://github.com/<owner>/<repo>/actions/workflows/openfactory.yml/badge.svg)](https://github.com/AgentlyLabs/openfactory)
@@ -100,8 +78,7 @@ green when the check is:
 
 ## self-check
 
-An agent must be able to tell by itself whether a change works, in the real thing. Add this to `AGENTS.md`, or to a page or
-skill it names when it is long:
+agent 必须能在真正的东西里自行判断一个改动是否有效。把下面这段加到 `AGENTS.md`，或在它很长时加到它点名的一页或一个 skill：
 
 ```markdown
 ## Check your work
@@ -114,50 +91,41 @@ means: <what it prints>.
 When it fails, fix the cause and run it again. Never skip, delete or loosen a check to make it pass.
 ```
 
-**One command, because an agent runs a command far more reliably than it follows a list.** So using the program belongs inside it, as a
-test or a small script that:
+**一条命令，因为 agent 运行一条命令远比遵循一份清单可靠。** 所以使用程序属于它内部，作为一个测试或一个小脚本，它：
 
-1. starts the real program the way a person does, on a free port, with its data in a new temporary folder;
-2. waits until it answers, uses the main flow, and sees what comes back, one thing that must be refused included;
-3. stops what it started, also when a step failed.
+1. 按人的方式启动真正的程序，用一个空闲端口，把数据放进一个新建的临时文件夹；
+2. 等到它有响应，使用主流程，并看到返回了什么，其中包含一件必须被拒绝的东西；
+3. 停掉它启动的东西，即便某一步失败了也照停。
 
-No server? Then there is no port, no waiting and no stopping: run the built command, or call the library from a script, and change the words
-above to match.
+没有服务器？那就没有端口、没有等待、没有停止：运行构建好的命令，或从一个脚本调用这个库，并把上面的措辞改成相称的。
 
-**Never the real data.** If the program can't be told where its data goes, read where it saves. Beside its own code: run a copy. In a
-home folder, a database or a service: give it a temporary `HOME` or a test address, and never load the project's real `.env`. If that
-can't be done, don't run it: write "not checked" and tell the person.
+**绝不用真实数据。** 如果程序无法被告知它的数据去哪，就读它存在哪里。就在它自己的代码旁边：跑一个副本。在主目录、数据库或服务里：给它一个临时的 `HOME` 或一个测试地址，绝不加载项目真正的 `.env`。如果做不到，就别运行它：写上 "not checked" 并告诉对方。
 
-Use the command people already type, like `npm test`, when it can hold this. In a project that has tests already, add a new file, and leave the
-existing ones as they are.
+当人们已经在敲的命令（比如 `npm test`）能承载这一点时，就用它。在一个已有测试的项目里，加一个新文件，把已有的那些保持原样。
 
-**Each rule that must never be wrong gets a test that goes through the program's own code or the running program,** at its edge: the
-last case that is allowed and the first that isn't. A test that compares two values of its own never touches the program and can't fail.
+**每条绝不能错的规则，都有一个穿过程序自身代码或运行中程序的测试，** 在它的边界上：最后一个被允许的情形和第一个不被允许的情形。一个只比较它自己两个值的测试从不碰程序，也永远不会失败。
 
-What using it means:
+使用它意味着什么：
 
-| Project | See it work with |
+| 项目 | 用这样看到它工作 |
 |---|---|
-| Web app, pages made on the server | Requests for the page and what its form sends |
-| Web app, pages made by JavaScript | The project's own browser tests, or a browser a script drives. Without one, requests to its API, and "not checked" for the page |
-| API or service | Requests to a local copy, including one that must be refused |
-| Command line tool | The built command on a small sample: the output and the exit code |
-| Library | A short script that uses it the way a user would |
-| Mobile app | The simulator, with a screenshot |
-| Data or machine learning | The pipeline on a small fixed sample, with the expected numbers |
+| Web 应用，页面在服务器上生成 | 对页面的请求，以及它的表单发送的内容 |
+| Web 应用，页面由 JavaScript 生成 | 项目自己的浏览器测试，或一个由脚本驱动的浏览器。没有的话，就请求它的 API，页面则记 "not checked" |
+| API 或服务 | 对一份本地副本的请求，包含一个必须被拒绝的 |
+| 命令行工具 | 构建好的命令跑一个小样本：输出和退出码 |
+| 库 | 一个短脚本，按用户的方式使用它 |
+| 移动应用 | 模拟器，配一张截图 |
+| 数据或机器学习 | 在一个固定的小样本上跑流水线，配上预期的数字 |
 
 ## second-review
 
-Say in `AGENTS.md` that a second agent, in a fresh session that didn't write the change, reviews it before it merges, a small fix
-included. Say too how the last message ends, so a missing review is seen: "Reviewed by: ..." or "Not reviewed". Use your
-agent's own review when it has one. Add three to six things most worth catching in this project, and what not to report.
+在 `AGENTS.md` 里说明：一个第二个 agent，在一个没写过这个改动的全新会话里，在它合并前审查它，小修也包括在内。也说明最后一条消息如何收尾，好让缺失的审查被看到："Reviewed by: ..." 或 "Not reviewed"。当你的 agent 有自己的审查时，就用它。加上三到六件本项目最值得抓到的东西，以及什么不该上报。
 
 ## merge
 
-Two or three lines in `AGENTS.md`:
+`AGENTS.md` 里两三行：
 
-- What the agent does after it opens a change: read failed checks and comments, fix the cause, and go on until it is through.
-- Who decides the merge. The agent does, once one check uses the real program and is green, and a second agent finds nothing open. A person
-  decides what stands under "Ask first", and everything as long as there is no such check. Say this in your report: it is theirs to change.
+- agent 开出一个变更之后做什么：读失败的检查和评论，修好原因，一路做到通过。
+- 谁决定合并。agent 决定，一旦有一个检查用真正的程序且是绿的，且一个第二个 agent 没发现任何未决之事。人决定那些落在 "Ask first" 之下的东西，以及在没有这样的检查时的一切。在你的报告里说明这一点：这归他们改。
 
-A server-side rule, like required reviews on the main branch, holds even when an agent forgets. The person switches it on.
+一条服务器端的规则，比如主分支上的强制审查，即便 agent 忘了也照样生效。由对方来开启它。

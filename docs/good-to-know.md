@@ -1,58 +1,58 @@
 # Good to know
 
-What is worth knowing before you rely on it, and what the README leaves out.
+在你依赖它之前值得知道的事，以及 README 没写的那些。
 
-- Other projects are called OpenFactory too. This one is `AgentlyLabs/openfactory` on GitHub. Codex could not open the
-  GitHub page on its first day and searched its way to another one, so the message to paste carries the whole command.
-- The commands run from this repository and need Git. npm has it too, without Git and sometimes a version behind: `npx @agentlylabs/openfactory`.
-- Its own tests pass on Linux, macOS and Windows, with Node 18 and 22. Whole setups with an agent were tried on a Mac only.
-- You need Node 18 or newer. Without it, the agent does the same tests by reading.
-- The audit can't see what lives in an account, like schedules. It asks, and you can
-  [answer in a file](../STANDARD.md#answering-for-what-the-repo-cant-show). The report marks that as your word, and it expires.
-- It finds evidence by names, headings and **English** wording, so it can be wrong both ways. Instructions in another language or in unusual words can fail a row
-  that is really there: use the headings it names, or answer the row. [Tell us](https://github.com/AgentlyLabs/openfactory/issues)
-  when it is.
-- A row you skip with a reason counts as passed, and the report says so.
-- A pass means the setup is there and nothing found in it is broken. It doesn't mean your tests are good, or that
-  your program runs.
-- In Claude Code there is also a plugin: `/plugin marketplace add AgentlyLabs/openfactory`, then
-  `/plugin install openfactory@agentlylabs`, then `/openfactory:openfactory`.
+- 别的项目也叫 OpenFactory。这一个在 GitHub 上是 `AgentlyLabs/openfactory`。Codex 第一天打不开这个
+  GitHub 页面，自己搜到了另一个，所以要粘贴的那段话里带着完整的命令。
+- 这些命令从这个仓库运行，需要 Git。npm 上也有，不带 Git，版本有时落后一点：`npx @agentlylabs/openfactory`。
+- 它自己的测试在 Linux、macOS 和 Windows 上通过，Node 18 和 22 都测过。带 agent 的完整 setup 只在 Mac 上试过。
+- 你需要 Node 18 或更新版本。没有它，agent 会靠阅读做同样的测试。
+- 审计看不到存在于账号里的东西，比如定时任务。它会问，你可以
+  [在文件里回答](../STANDARD.md#answering-for-what-the-repo-cant-show)。报告会把那标成你的一面之词，而且会过期。
+- 它靠名字、标题和**英文**措辞来找证据，所以两个方向都可能出错。用另一种语言写的、或者用词不常见的指令，可能让一条
+  其实存在的检查项失败：用它点名的那些标题，或者回答那一条。出现这种情况请
+  [告诉我们](https://github.com/AgentlyLabs/openfactory/issues)。
+- 带理由跳过的一条算通过，报告会这么写。
+- 通过意味着配置在那里、而且其中没有发现坏掉的东西。它不意味着你的测试写得好，也不意味着
+  你的程序能跑起来。
+- 在 Claude Code 里还有一个插件：`/plugin marketplace add AgentlyLabs/openfactory`，然后
+  `/plugin install openfactory@agentlylabs`，然后 `/openfactory:openfactory`。
 
 ## A badge
 
-With [this workflow](../templates/openfactory.yml) in `.github/workflows/`, CI runs the check on every pull request and every push to `main`:
+把 [这个 workflow](../templates/openfactory.yml) 放进 `.github/workflows/`，CI 就会在每个 pull request 和每次推送到 `main` 时运行检查：
 
 ```markdown
 [![OpenFactory](https://github.com/OWNER/REPO/actions/workflows/openfactory.yml/badge.svg)](https://github.com/AgentlyLabs/openfactory)
 ```
 
-For programs there is `--json` ([schema](../schemas/report.schema.json)), and `--compare <file>` shows what changed since an earlier one.
+给程序用的有 `--json`（[模式](../schemas/report.schema.json)），`--compare <file>` 会显示相比之前某一份有什么变化。
 
 ## Safe to run, in full
 
-- The audit only reads. `new` and `setup` add new files, and never change, replace or delete one. None of these runs your code or makes network
-  calls. [`run`](run.md) starts an agent of yours, which does what you let it. (`npx` itself downloads the
-  package, and npm follows a project's own `.npmrc`. In a project you don't trust, run it from another folder and name the project.)
-- No dependencies and no install scripts. It hides the keys it recognises from everything it prints.
-- The steps tell your agent to write only the setup's own files, to leave your app's code alone and to commit nothing, so `git status` and
-  `git diff` together show all of it. Schedules, connected tools and your personal settings each need your own yes. **Nothing enforces this, and an agent can
-  slip:** read `git status` and `git diff` before you commit.
-- A committed setup file that disappears fails the audit, and so does a committed permission rule of Claude Code or Codex, until you
-  commit that as meant.
+- 审计只读。`new` 和 `setup` 会新增文件，从不修改、替换或删除任何文件。这些都不运行你的代码，也不发起网络
+  调用。[`run`](run.md) 会启动你自己的一个 agent，它做的是你允许它做的事。（`npx` 本身会下载
+  包，而 npm 会遵循项目自己的 `.npmrc`。在你不信任的项目里，从另一个文件夹运行它，并把项目路径作为参数给出。）
+- 没有依赖，没有安装脚本。它会把它认得的密钥从所有输出中隐去。
+- 那些步骤要求你的 agent 只写配置自身的文件，不碰你应用的代码，也不提交任何东西，所以 `git status` 和
+  `git diff` 合起来就能展示全部。定时任务、连接的工具和你的个人设置，每一项都需要你自己同意。**没有任何东西强制执行这一点，agent 也可能
+  出错：** 提交之前先读 `git status` 和 `git diff`。
+- 一个已提交的配置文件不见了会让审计失败，一条已提交的 Claude Code 或 Codex 权限规则也一样，直到你
+  把它也提交为有意为之。
 
-[What holds each promise, and the test behind it](how-it-works.md#why-it-is-safe-to-run).
+[是什么让每个承诺成立，以及背后的测试](how-it-works.md#why-it-is-safe-to-run)。
 
 ## How it compares
 
-| | What it is for | Together with this |
+| | 它是干什么的 | 和这个配合起来 |
 |---|---|---|
-| [AGENTS.md](https://agents.md) | One file with instructions that many agents read | OpenFactory tests whether the scripts, files and settings it names exist, and whether your agents read it |
-| [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec), by Warp | Describes a factory as code: its agents, machines, workflows and scoring | It says who does the work. This one gets the project ready for them. Not related to us, in spite of the names |
-| Linters and tests | Whether the code is right | Whether the instructions tell an agent how to run them, and don't tell it to skip them |
+| [AGENTS.md](https://agents.md) | 一个文件，写着很多 agent 都会读的指令 | OpenFactory 检查它点名的脚本、文件和设置是否存在，以及你的 agent 是否读了它 |
+| [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec)，出自 Warp | 把工厂描述成代码：它的 agent、机器、工作流和评分 | 它说谁来做这份工作。这一个把项目为他们准备好。尽管名字相近，和我们没有关系 |
+| Linter 和测试 | 代码对不对 | 指令有没有告诉 agent 怎么运行它们，以及有没有叫它跳过它们 |
 
 ## Watch your own numbers
 
-You decide what to measure and what is too much. Put the limits in `.openfactory.json`:
+测什么、什么算过头，由你决定。把边界写进 `.openfactory.json`：
 
 ```json
 {
@@ -62,159 +62,158 @@ You decide what to measure and what is too much. Put the limits in `.openfactory
 }
 ```
 
-Your own job writes what it measured to a file, here `facts.json`:
+你自己的 job 把它测到的值写进一个文件，这里是 `facts.json`：
 
 ```json
 { "facts": [{ "id": "check-time", "value": 22, "at": "2026-12-24T09:00:00Z", "note": "8 checks today" }] }
 ```
 
-`openfactory watch --facts facts.json` compares the two and exits 1 when a number needs a look. A number older than 24 hours counts as not
-measured; `hours` changes that. It runs nothing and sends nothing.
+`openfactory watch --facts facts.json` 把两边做比较，当某个数字需要看一眼时以 1 退出。超过 24 小时的数字算作
+未测量；`hours` 可以改这个值。它不运行任何东西，也不发送任何东西。
 
-**Three numbers need no job of yours.** With `"from"`, a limit is counted from Git: `to-land` (hours from the first commit to landed, typical),
-`repairs` (percent of the changes that repaired something) and `taken-back`, each over 7 days. A new setup starts with a limit for the last two. They
-are a first guess, so change them to what you expect. `to-land` needs merge commits, because a squashed or direct commit doesn't say when its work
-began. From fewer than five changes nobody can judge, and it says so. In a repository with several projects, they count all of it.
+**有三个数字不需要你写 job。** 带上 `"from"`，边界就从 Git 里算：`to-land`（从第一次 commit 到落地的小时数，典型值）、
+`repairs`（改动中修复了东西的百分比）和 `taken-back`，各按 7 天统计。新的 setup 会为后两个各带一条边界。它们
+是初猜，所以请按你的预期改掉。`to-land` 需要合并 commit，因为 squash 或直接提交的 commit 说不出它的工作什么时候开始。改动少于五次时谁也无法判断，它会这么说明。在装了好几个项目的仓库里，它们统计全部。
 
 ## Count work that isn't in Git
 
-A team that writes pages or answers customers keeps a list: `finished.jsonl` in its own folder, like `factory/departments/seo/finished.jsonl`. One
-line for each finished piece:
+写页面或者服务客户的团队会留一份清单：自己文件夹里的 `finished.jsonl`，比如 `factory/departments/seo/finished.jsonl`。
+每件完成的工作一行：
 
 ```json
 {"what": "Page about meeting notes", "started": "2026-12-01", "done": "2026-12-20"}
 ```
 
-`done` is needed. `started` gives the time it took, `"repair": true` marks a repair, and `"undone": true` one that was taken back. `openfactory pace`
-and the screen count it like changes in Git. A main team that ships no code can keep one in `factory/`, and is then counted from it instead of
-Git. A line that can't be read is said, never skipped in silence.
+`done` 是必需的。`started` 给出耗时，`"repair": true` 标记一次修复，`"undone": true` 标记一次被撤回。`openfactory pace`
+和屏幕会像统计 Git 里的改动一样统计它。不交付代码的主团队可以在 `factory/` 里放一份，这样就从它而不是
+Git 来统计。读不了的那一行会被说出来，绝不会悄悄跳过。
 
 ## Keep a big piece of work honest
 
-A file for each feature that takes days says when it was last tried, what changed in the plan and what is held back, and the screen shows what is
-off. [How](goals.md)
+每个要花好几天的功能一个文件，写明上次试跑是什么时候、计划里改了什么、有什么被搁住，屏幕会指出哪里不对。
+[怎么做](goals.md)
 
 ## Everything from one screen
 
-Type `openfactory`. The first time, it shows the AI agents on this computer and whether each is signed in. What is signed in needs nothing from you. `Enter` signs in
-one that is not, in its own way, or installs one that is missing: it shows the line from that company's own docs, and runs it in your terminal when you press `Enter` once more. `a` adds one more account of the same AI, if your plan allows it. OpenFactory installs nothing without that `Enter`. `Continue` is always there.
+输入 `openfactory`。第一次它会列出这台电脑上的 AI agent，以及每个是否已登录。已登录的不需要你做任何事。`Enter` 给
+还没登录的那个登录，用它自己的方式，或者安装缺失的那个：它会显示那家公司自己文档里的那一行命令，你再按一次 `Enter` 就在你的终端里运行它。`a` 添加同一个 AI 的另一个账号，如果你的套餐允许。没有那次 `Enter`，OpenFactory 什么都不安装。`Continue` 始终在那里。
 
-Then you are in the box: **say what you want, press `Enter`, and one of your accounts does it** in the folder you are in. The account and the model stand in the box. `tab` takes
-the next one, `ctrl o` lists the models, and `/folder` and a path choose another folder. In your whole home folder a chat starts only after a second `Enter`.
-`Esc` leaves the box, and what you wrote stays there. So does `↓` in an empty box. Then letters are keys:
+然后你就在这个框里了：**说出你想要什么，按 `Enter`，你的某个账号来办**，就在你当前所在的文件夹里。账号和模型显示在框里。`tab` 切到
+下一个，`ctrl o` 列出模型，`/folder` 加一个路径可以换到别的文件夹。在整个主目录里，对话要按第二次 `Enter` 才开始。
+`Esc` 离开这个框，你写的内容留在原地。空框里按 `↓` 也一样。此后字母就是按键：
 
-| Key | What it does |
+| 按键 | 作用 |
 |---|---|
-| `←` `→` | **Move.** Left goes out to the menu, right goes in. `↑` `↓` choose |
-| `a` | **Accounts.** Every sign-in in one list: the plan, how much is used, when it starts again. Ones that are on this computer already are offered below, and Enter adds them. `n` adds one more, Enter opens one to sign in again or take it away. `y` lets one [stand in](run.md#when-a-plan-runs-out) |
-| `s` | **Usage.** How much of every plan is used, and where the tokens went: by day, account, model and project. `d` switches between 7 and 30 days |
-| `c` | **Chats.** All of them, the newest first |
-| `w`, or `ctrl t` in a box or a chat | **Who is doing what.** Every agent in your chats and factories: who needs you, who has gone quiet, who works and who finished in the last day, each with what it did last. Enter opens it, `g` hands a chat over, `x` twice stops a chat or a task. [What works where](#when-an-agent-goes-quiet) |
-| `t` | **New chat.** Say what you want, choose the account, with `tab` the model and the folder, press Enter. It goes on when you close the screen |
-| `?` | **Help.** All keys of where you are. In a box, `/help` shows them |
-| `,` | **Settings.** The account, model and folder new chats start with, your presets, the opening, the look for a new version, when an agent counts as quiet, and when the terminal calls you |
-| `/` in a chat | **Everything by name.** Another model or account, hand over, stop, all steps, your usage, your other chats. A few letters narrow the list. Any other text with a `/` goes to the agent as it is |
-| `ctrl o`, `ctrl s`, `ctrl x` | **In a chat:** another model, another account, stop the answer. Letters are words there |
-| `ctrl b` in a chat | **Menu.** Shows or folds the chats, accounts and factories on the left |
-| `ctrl g` in a chat | **Hand over.** Another account goes on, the one with the most room first. [More](#when-an-agent-goes-quiet) |
-| `Enter` while it answers | **Write ahead.** The message waits with the account, the model and the permission that stand beside it, and is sent when the answer ends well. After an error, a stop, a request for permission, or a question mark anywhere near the end of the answer it stays. `Enter` then sends the first one, exactly as its card says. With nothing else written, `ctrl s`, `ctrl o` and `shift tab` change that message. One that could not be sent stays first and says why. `↑` takes back the last |
-| `↑` in an empty box | **Your messages before.** `PgUp` and `PgDn`, or `ctrl r` and `ctrl f`, scroll |
-| `y` | **In a chat with Claude Code:** allow exactly what it asks for, in this chat only |
-| `shift tab` | **In a chat: let it work by itself,** and take that back with the same key. It switches on the agent's own auto mode: in Claude Code, Codex, Grok Build and Antigravity the agent's maker has each risky step checked first, and what isn't approved doesn't run. **OpenCode has no such check:** there it approves everything your own settings don't refuse, and the screen says so |
-| `ctrl k` | **Find.** A few letters of any chat, factory, task or account, or of what you want to do, like "new chat with" or "settings". What waits for you stands first |
-| `x` twice | **Take away.** Deletes the chosen chat for good (`ctrl d` twice inside one), or takes the chosen factory off the screen. The project stays |
-| `n` on the page of all factories (`f`) | **New factory.** In any folder. One that is not there yet is made |
-| `n` in a factory | **Give work.** Say what should be done, choose the workflow, who builds and who reviews. It runs by itself, also when you close the screen |
-| `Enter` on a task | **Follow it.** Each step, who did it, how long it took, what was handed over, where a review sent it back, and which files changed. While Claude Code or Codex works, you see what it reads, runs and changes |
-| `t` on a task | **Talk to its agent**, once that has stopped. It goes on in its own session. A question gets an answer and moves nothing, a change goes on along the workflow |
-| `d` on a task | **See the change,** line by line |
-| `Enter` on a role, on Setup | **Choose which AI works for it.** It is suggested whenever you give work |
-| `c` on an open line | **Hand it to a chat.** The words for your agent stand on the page first, and you choose the account |
-| `a`, `g`, `s` | **Decide.** Answer a question, send the work on or back, stop it |
+| `←` `→` | **移动。** 左是往外到菜单，右是往里。`↑` `↓` 选择 |
+| `a` | **账号。** 所有登录集中在一个列表里：套餐、用了多少、什么时候重新开始。已经在这台电脑上的会列在下面，Enter 把它们加进来。`n` 再加一个，Enter 打开一个用来重新登录或移除。`y` 让某个账号 [顶上](run.md#when-a-plan-runs-out) |
+| `s` | **用量。** 每个套餐用了多少，词元去了哪里：按天、按账号、按模型、按项目。`d` 在 7 天和 30 天之间切换 |
+| `c` | **对话。** 全部对话，最新的在最前 |
+| `w`，或在框里、对话里按 `ctrl t` | **谁在做什么。** 你的对话和工厂里的每个 agent：谁需要你，谁已经安静下来，谁在干活，谁在过去一天里做完了，每个都带着它最后做的事。Enter 打开它，`g` 把一个对话交接出去，`x` 按两次停止一个对话或任务。[什么在哪里有效](#when-an-agent-goes-quiet) |
+| `t` | **新对话。** 说出你想要什么，选账号，用 `tab` 选模型和文件夹，按 Enter。你关掉屏幕它也会继续 |
+| `?` | **帮助。** 你所在之处的全部按键。在框里，`/help` 会显示它们 |
+| `,` | **设置。** 新对话默认用的账号、模型和文件夹，你的预设，启动时的界面，发现新版本时的提示，agent 多久算安静，以及终端什么时候叫你 |
+| 对话里的 `/` | **按名字找任何东西。** 换模型或账号、交接出去、停止、全部步骤、你的用量、你的其他对话。输入几个字母就收窄列表。其他任何带 `/` 的文字原样交给 agent |
+| `ctrl o`、`ctrl s`、`ctrl x` | **在对话里：** 换模型、换账号、停止回答。那里的字母就是文字 |
+| 对话里的 `ctrl b` | **菜单。** 显示或收起左边的对话、账号和工厂 |
+| 对话里的 `ctrl g` | **交接出去。** 由另一个账号继续，余量最多的优先。[更多](#when-an-agent-goes-quiet) |
+| 它回答时按 `Enter` | **提前写。** 这条消息在那个账号那里等着，连同它旁边显示的模型和权限，等回答正常结束后发出。出错之后、停止之后、请求权限之后，或者回答末尾附近有问号时，它会留下。那时按 `Enter` 发出第一条，完全按它卡片上写的。没有别的内容时，`ctrl s`、`ctrl o` 和 `shift tab` 改的是这条消息。没能发出的那条留在最前并说明原因。`↑` 取回最后一条 |
+| 空框里按 `↑` | **你之前说的话。** `PgUp` 和 `PgDn`，或者 `ctrl r` 和 `ctrl f`，用来滚动 |
+| `y` | **在与 Claude Code 的对话里：** 恰好允许它请求的那件事，只在这个对话里 |
+| `shift tab` | **在对话里：让它自己干活，** 用同一个按键收回。它会打开 agent 自己的 auto 模式：在 Claude Code、Codex、Grok Build 和 Antigravity 里，agent 的厂商会让每个有风险的动作先被检查一次，没通过批准的不运行。**OpenCode 没有这种检查：** 在那里它会批准你自己的设置没有拒绝的一切，屏幕会这么说明 |
+| `ctrl k` | **查找。** 任何对话、工厂、任务或账号的几个字母，或者你想做的事，比如 "new chat with" 或 "settings"。等你处理的事排在最前 |
+| `x` 按两次 | **移除。** 彻底删除选中的对话（在它里面是 `ctrl d` 按两次），或者把选中的工厂从屏幕上移走。项目本身保留 |
+| 在所有工厂的页面（`f`）上按 `n` | **新工厂。** 在任何文件夹里。还不存在的那个会被创建出来 |
+| 在工厂里按 `n` | **派活。** 说出该做什么，选工作流，选谁构建、谁审查。它自己运行，你关掉屏幕也继续 |
+| 在任务上按 `Enter` | **跟着它看。** 每个步骤、谁做的、花了多久、交接了什么、审查把它退回过哪里，以及哪些文件改了。Claude Code 或 Codex 工作时，你能看到它读什么、运行什么、改什么 |
+| 在任务上按 `t` | **和它的 agent 说话，** 等它停下来之后。它在自己的会话里继续。提问会得到回答且什么都不动，改动则沿工作流继续 |
+| 在任务上按 `d` | **看这次改动，** 逐行 |
+| 在角色上、在 Setup 上按 `Enter` | **选择哪个 AI 为它工作。** 每次你派活时它都会被建议 |
+| 在打开的一行上按 `c` | **交给一个对话。** 给你 agent 的那段话先显示在页面上，由你选账号 |
+| `a`、`g`、`s` | **拍板。** 回答提问、把工作往前送或退回、停止它 |
 
-**A preset is an account and a model by one name,** like `plan` or `quick`. You make them under Settings. `tab` picks one in a new chat, `/use plan` in any chat, and it stands
-beside your accounts when you give work. When its account is gone, it says so, and nothing takes its place by itself.
+**预设就是一个账号加一个模型共用一个名字，** 比如 `plan` 或 `quick`。你在设置里创建它们。新对话里 `tab` 选一个，任何对话里 `/use plan`，派活时它会站在
+你的账号旁边。当它的账号不见了，它会说明，不会有什么自动顶替它的位置。
 
-Settings, presets and the names you give accounts are plain files under `~/.openfactory/`. A change makes a new file, and the newest counts.
+设置、预设和你给账号起的名字，都是 `~/.openfactory/` 下的普通文件。每次改动生成一个新文件，最新的算数。
 
-In a project without a factory, the Setup page starts with "Set up a factory here". It adds the missing files and shows them. Then `c` has one of your accounts fit them to the project, in a chat on the screen.
+在没有工厂的项目里，Setup 页面以 "Set up a factory here" 开头。它补上缺失的文件并展示出来。然后 `c` 可以让你的某个账号在屏幕上的一个对话里把它们适配到这个项目。
 
-**Merging stays with you.** At that step one page shows the way so far, the files, and what the review said is open. `Enter` goes on one screen at a time. At the end, once you have read the words your agent gets, a new press has it do the step. The files are read again every few seconds, and when they change you start at the top. `d` shows the change, new files too. `b` sends the work back. OpenFactory itself never merges or pushes, and doesn't say that tests pass: what was run stands in the words of the agents.
+**合并始终由你来。** 到那一步时，一个页面会展示到目前为止的路径、文件，以及审查说还有什么没解决。`Enter` 一次前进一屏。到最后，等你读过你的 agent 将得到的那段话，再按一次就让它去做那一步。文件每隔几秒被重新读取，一旦它们变了你就回到顶部。`d` 显示改动，新文件也算。`b` 把工作退回。OpenFactory 自己从不合并或推送，也不会说测试通过了：跑过什么写在 agent 的话里。
 
-**About accounts**
+**关于账号**
 
-- They need no factory. `openfactory accounts` opens this page in any folder, and `openfactory accounts --json` gives the same numbers to a script.
-- The page also lists the agents that are not on this computer, with the line from their own docs that installs them.
-- What an account said last stands until it answers, with its age. Claude Code can take half a minute to say what is used.
-- Each agent signs in by itself, in a folder of its own under `~/.openfactory/accounts/`. OpenFactory never reads a password or a key.
-- Claude Code and Codex are asked for their usage every five minutes while the screen is open, which costs nothing of your plan.
-- What each account used is on [the Usage page](#what-you-used).
-- Grok Build and Antigravity CLI say how much of a limit is used, but not the tokens of each day. OpenCode and Gemini CLI don't. Grok Build and Gemini CLI can hold several sign-ins, OpenCode and Antigravity one
-  on each computer. All four build and review only as [workers you describe](run.md#your-workers). We follow their docs. OpenCode was tried with a stand-in model, the others not yet.
-- An account you add starts without the keys in your shell, because a key would win over its sign-in.
-- You choose who does the work. An account with 95% used is not suggested first, and nothing moves to another one by itself, except the steps of a place, to [accounts you allowed](run.md#when-a-plan-runs-out). From there on a chat asks before each message, and `1` or `2` moves it to one with more room.
-- Check what your plans allow before you use several accounts of one kind.
-- Sign-ins of Claude Code and Codex are found in folders beside the usual one, like `~/.claude-work` or `~/.claude-accounts/work`. OpenFactory looks only for the names of their files, and asks the agent whether somebody is signed in. How long a sign-in holds is up to each company.
-- To take one away, open it and choose that. Its own agent signs it out first, and the folder stays. One that was found stays signed in: other tools may use it. The sign-ins you had before OpenFactory can't be taken away here.
+- 它们不需要工厂。`openfactory accounts` 在任何文件夹都能打开这个页面，`openfactory accounts --json` 把同样的数字给脚本。
+- 这个页面也列出不在本机上的那些 agent，附上它们自己文档里用来安装它们的那行命令。
+- 一个账号上次说的内容会保留到它回答为止，并带上它的年龄。Claude Code 可能要半分钟才能说出用量。
+- 每个 agent 各自登录，存在 `~/.openfactory/accounts/` 下它自己的文件夹里。OpenFactory 从不读取密码或密钥。
+- 屏幕打开时，每五分钟向 Claude Code 和 Codex 问一次用量，这不消耗你套餐里的任何东西。
+- 每个账号用了多少在 [用量页面](#what-you-used) 上。
+- Grok Build 和 Antigravity CLI 会说某个额度用了多少，但不说每天多少词元。OpenCode 和 Gemini CLI 两者都不说。Grok Build 和 Gemini CLI 可以保存多个登录，OpenCode 和 Antigravity
+  每台电脑只能一个。这四个都只作为 [你描述的执行者](run.md#your-workers) 来构建和审查。我们跟随它们的文档。OpenCode 用顶替模型试过，其余几个还没。
+- 你新加的账号启动时不带 shell 里的密钥，因为密钥会盖过它的登录。
+- 谁来做工作由你选。用量到 95% 的账号不会被优先建议，也没有任何东西自己挪到另一个账号上，例外是一个岗位的几个步骤，会挪到 [你允许的账号](run.md#when-a-plan-runs-out)。从那里起，对话在每条消息之前都会问，`1` 或 `2` 把它挪到余量更多的一个。
+- 在使用同一类的多个账号之前，先确认你的套餐允许什么。
+- Claude Code 和 Codex 的登录会在常规文件夹旁边的那些里被找到，比如 `~/.claude-work` 或 `~/.claude-accounts/work`。OpenFactory 只找它们文件的名字，并问那个 agent 有没有人登录。一次登录能维持多久由各家公司决定。
+- 要移除一个，打开它并选择那一项。它自己的 agent 会先登出，文件夹保留。被发现的那种保持登录：别的工具可能在用它。你在 OpenFactory 之前就有的登录无法在这里移除。
 
 ## When an agent goes quiet
 
-An agent that writes nothing for 5 minutes gets a yellow line: "No activity for 6 min. Last: npm test". It says no more than that, because a long test run is quiet too.
-**OpenFactory never stops or restarts one by itself.** You can look, stop it, or hand a chat over.
+一个 5 分钟没有任何输出的 agent 会得到一行黄色提示："No activity for 6 min. Last: npm test"。
+它说的不超过这些，因为一次很长的测试运行同样是安静的。**OpenFactory 从不自己停止或重启某个 agent。** 你可以去看、把它停掉，或者把对话交接出去。
 
-- **What counts as a sign:** anything the agent writes into its report. The time this computer slept doesn't count. While OpenFactory was closed only a Mac says when it slept; on Linux and Windows a sleep counts
-  only as such while OpenFactory is open. Under Settings (`,`) you choose 3, 5, 10 or 20 minutes, or never.
-- **Not every agent can be judged.** A worker that says what it did only at its end is never called quiet. Neither is Claude Code in another tab, because its
-  file says only whether it works, and since when.
-- **Hand over a chat** with `ctrl g` in it, or `g` in the list. You see each account with the model and the permission it would go on with, and the words it gets, and exactly that is sent. What
-  you had written in the field goes along in place of those words. If the answer still runs, a second `Enter` stops it first, and the next account starts once all it had started is gone, or after 15 seconds,
-  and then the chat says that something may still run. The same holds for any message after a stop or an error. One hand over goes on at a time.
-  If it ends well by itself before that, nothing is handed over, and your words are in the field again.
-- **What the next account is told:** everything you said, and as much of the answers and steps as fits, the newest first. Where something was left out, it says so.
-- **On Windows** an agent can only be stopped when Windows says that the process is that agent. When it can't tell, the agent goes on, and you close it in the Task Manager.
-- **Messages that wait** stay in the chat after a hand over. No answer of the new account sends them. `Enter` in an empty field does.
-- **A task** can't be handed over with one key: `g` in the list does nothing on it. Open it and stop it with `s`. Then `g` has the same agent or another one go on in the same copy.
-- **Claude Code in another tab** can be neither stopped nor handed over from here. `Enter` leads to its factory.
-- **For you**, at the top, counts a chat that asks you something until you answer it, and one that broke off until you have seen it. A chat from before version 1.18 counts for a day.
-- **The terminal calls you** when an agent of a chat or a task needs you or goes quiet and its page is not on the screen: with its bell, and with a notification in iTerm2, Ghostty, WezTerm and kitty. It
-  does so once for each event, also with two screens open. Under Settings it can also call when one has finished, or never. Inside tmux only the bell comes through. Agents in other tabs never call. The notification holds the title of the chat or task.
+- **什么算迹象：** agent 写进它报告里的任何东西。这台电脑睡眠的时间不算。OpenFactory 关闭期间只有 Mac 能说明什么时候睡过；在 Linux 和 Windows 上，
+  睡眠只在 OpenFactory 打开期间才按睡眠计算。在设置（`,`）里你选 3、5、10 或 20 分钟，或者从不。
+- **不是每个 agent 都能判断。** 一个只在结束时说它做了什么执行者，永远不会被说成安静。另一个标签页里的 Claude Code 也不会，因为它的
+  文件只说明它是否在干活，以及从什么时候开始。
+- **交接一个对话** 用对话里的 `ctrl g`，或者列表里的 `g`。你会看到每个账号、它将继续时所用的模型和权限、它将得到的那段话，发出的正是那段话。你原本
+  写在输入框里的内容会代替那些话一起带过去。如果回答还在运行，第二次 `Enter` 会先把它停掉，然后下一个账号在它启动的东西都清理干净之后开始，或者 15 秒之后开始，
+  然后对话会说明可能还有东西在运行。停止或出错之后的任何消息也是如此。一次只按一个交接继续。
+  如果在那之前它自己正常结束了，什么都不交接，你的话回到输入框里。
+- **下一个账号被告知什么：** 你说过的全部，以及装得下的回答和步骤，最新的优先。哪里省略了东西，它会说明。
+- **在 Windows 上，** 只有当 Windows 说那个进程就是该 agent 时才能停止它。分辨不出时，agent 继续运行，你需要在任务管理器里关掉它。
+- **等待的消息** 在交接之后留在对话里。新账号的回答不会发出它们。在空输入框里按 `Enter` 会。
+- **一个任务** 不能一键交接：在列表里对它按 `g` 什么都不做。打开它并用 `s` 停止它。然后 `g` 会让同一个或另一个 agent 在同一份副本里继续。
+- **另一个标签页里的 Claude Code** 既不能从这里停止，也不能从这里交接出去。`Enter` 通向它的工厂。
+- **对你（For you）**，在最上面，一个向你提问的对话会一直计数到你回答它为止，一个中断的对话计数到你看过它为止。1.18 版本之前的对话计数一天。
+- **终端会叫你，** 当某个对话或任务的 agent 需要你、或者安静下来、而它的页面不在屏幕上时：用它的响铃，以及在 iTerm2、Ghostty、WezTerm 和 kitty 里用一条通知。每个事件
+  只叫一次，即使开着两个屏幕。在设置里也可以让它在某个任务完成时叫你，或者从不调用。tmux 里面只有响铃能传出来。其他标签页里的 agent 从不叫你。通知里带着对话或任务的标题。
 
 ## What you used
 
-Press `s`, or type `openfactory usage`. `--days 30` shows a month and the one before, `--json` gives the numbers to a script.
+按 `s`，或者输入 `openfactory usage`。`--days 30` 显示一个月和它之前那个月，`--json` 把数字给脚本。
 
-- **Limits now:** what each agent says of its plan, when it starts again, and how old the number is. What needs a look stands first. When a limit will be used up
-  before it starts again, the page says when, as an estimate from the readings of this computer. With fewer than three readings, or only minutes between them, it says nothing.
-- **Tokens:** for Claude Code they are counted from the records it keeps on this computer, so work on another computer is not in them. **New** is what was sent for
-  the first time and what the model wrote. **From the cache** is what it read once more, and that is most of it: a long chat reads all of itself again with every
-  answer. Codex says one number for each day, with the cache in it, so it stands apart. An answer counts on the day it began.
-- **By project** shows only the name of the folder. A worktree counts for its project. One that was deleted before it was counted stands under its own name.
-- **Your chats and tasks:** which ones used most, and how often each account and model came to its end without an error. That is not the same as good work. With
-  fewer than ten cases it says so and gives no verdict.
-- **No money.** A plan is not billed by tokens, so the page never turns them into a price.
-- **All of it stays on this computer,** in `~/.openfactory/counts/` and `~/.openfactory/limits/`. Only counts are kept, with the names of the records and folders, never
-  what was said. The first count of a long history takes a minute or two, and the page fills while it runs.
+- **当前额度：** 每个 agent 怎么说它的套餐，什么时候重新开始，以及这个数字有多旧。需要看一眼的排在最前。当某个额度会在
+  重新开始之前用完，页面会说出是什么时候，作为基于这台电脑读数的估计。读数少于三次，或者彼此只隔几分钟时，它什么都不说。
+- **词元：** 对 Claude Code，它们从它在这台电脑上保存的记录里算出来，所以在别的电脑上做的工作不在其中。**New** 是第一次发送的内容和模型写出的内容。
+  **From the cache** 是它又读了一遍的部分，那占了绝大部分：一个很长的对话在每次回答时都会把自己整个重读一遍。Codex 每天只说一个数字，
+  里面含缓存，所以它单独列出。一次回答记在它开始的那一天。
+- **按项目** 只显示文件夹的名字。一个工作树算在它所属的项目上。在被统计之前就删掉的，用它自己的名字列着。
+- **你的对话和任务：** 哪些用得最多，以及每个账号和模型有多少次在没有错误的情况下走到了尽头。这和干得好不是一回事。
+  少于十个样本时它会说明这一点，也不给出判定。
+- **不谈钱。** 套餐不是按词元计费的，所以页面从不把它们换算成价格。
+- **这一切都留在这台电脑上，** 在 `~/.openfactory/counts/` 和 `~/.openfactory/limits/`。只保存计数，连同记录和文件夹的名字，从不保存
+  说过的内容。很长的历史第一次统计要花一两分钟，页面会在它运行时逐步填上。
 
 ## Open a line and hand it on
 
-On the screen, `↑` and `↓` choose a line and `Enter` opens it: what it is, why it matters, and what you can do. `Esc` leads back.
+在屏幕上，`↑` 和 `↓` 选择一行，`Enter` 打开它：它是什么、为什么重要、你能做什么。`Esc` 返回。
 
-- **An open point of the setup** has "Fix it", **a number past its limit** "Look into it", and **something that waits for you** "Talk it through".
-- You see the words first. At their end, press the number beside it, and your own agent opens in the same terminal with exactly those. It works by its usual rules, so it asks
-  you what it always asks. When you leave it, you are back on the page.
-- Claude Code and Codex start this way when they are on your computer. With another agent, give it the words yourself.
+- **配置里一个待处理的点** 有 "Fix it"，**一个超出边界的数字** 有 "Look into it"，**一件等你处理的事** 有 "Talk it through"。
+- 你先看到那段话。读完它，按它旁边的数字，你自己的 agent 就在同一个终端里用一字不差的那段话打开。它按自己平常的规则工作，所以它会问你
+  它平常会问的东西。你离开它时，会回到这个页面。
+- Claude Code 和 Codex 在你电脑上有时会以这种方式启动。换成别的 agent，请你自己把那段话给它。
 
 ## Your own numbers and agents on the screen
 
-**Live factories find their own way onto the screen.** When Claude Code is open in a Git project on this computer, the project joins the list, with
-each agent and its branch. It stands under "Not running now" when no agent is open there, or none has worked for half an hour. Two
-factories in one repository both show an agent that is open in it. For this, the screen reads the small
-files Claude Code keeps for its open sessions, in `~/.claude/sessions` and in the same place of your other accounts: the folder, the name and the
-state, never what was said. Other agents show up when you start them with `openfactory run`, or through a command of yours, below.
+**运行中的工厂会自己找到上屏的路。** 当 Claude Code 在这台电脑上的某个 Git 项目里打开着，这个项目就加入列表，
+连同每个 agent 和它的 branch。当那里没有 agent 打开着，或者没有 agent 工作过半小时以上，它列在 "Not running now" 下面。一个仓库里的两个
+工厂都会显示在它里面打开着的 agent。为此，屏幕读取 Claude Code 为它的会话保存的那些小
+文件，在 `~/.claude/sessions` 以及你其他账号的同样位置：文件夹、名字和状态，从不读取说过的内容。其他 agent 在你用 `openfactory run` 启动它们时，
+或者通过下面你自己的一条命令启动时，会出现。
 
-Press `x` twice to hide a factory. Its project stays as it is, and deleting its file in `~/.openfactory/hidden/` brings it back.
+按两次 `x` 可以隐藏一个工厂。它的项目保持原样，删掉 `~/.openfactory/hidden/` 里它的文件就能把它带回来。
 
-`openfactory` keeps one small file for each factory in `~/.openfactory/factories/`. Two lines are yours to add:
+`openfactory` 为 `~/.openfactory/factories/` 里每个工厂保留一个小文件。其中两行由你来加：
 
 ```json
 {
@@ -225,11 +224,11 @@ Press `x` twice to hide a factory. Its project stays as it is, and deleting its 
 }
 ```
 
-- `branch`: where finished work lands, when that isn't the main branch.
-- `status`: a command of yours that only reads and prints JSON. The screen runs it once a minute, in that folder. It is never read from the
-  project, so a project can't start a program this way.
+- `branch`：完成的工作落在哪里，当那不是主分支时。
+- `status`：你自己的一条只读并打印 JSON 的命令。屏幕每分钟在那个文件夹里运行它一次。它绝不从项目里读取，
+  所以项目无法用这种方式启动一个程序。
 
-What it prints, each part optional:
+它打印的内容，每一部分都是可选的：
 
 ```json
 {
@@ -239,6 +238,6 @@ What it prints, each part optional:
 }
 ```
 
-`why` and `link` stand there when the line is opened. `"closed": true` says that only you can read the question where it was asked, so no agent is
-offered. The limits for `facts` are the ones under `watch`, above. A fact with `"enough": false` rests on too few cases: it is shown, and never counts
-as fine. Agents under `working` take the place of the ones the screen finds, so nobody is counted twice.
+打开这一行时，`why` 和 `link` 会显示在那里。`"closed": true` 说明只有你能在提出问题的地方读到它，所以不会
+提供任何 agent 供选择。`facts` 用的边界就是上面 `watch` 下面的那些。带 `"enough": false` 的指标依据的样本太少：它会显示出来，但绝不
+算作没问题。`working` 下面的 agent 会取代屏幕自己找到的那些，所以没有人被算两次。

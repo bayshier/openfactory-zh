@@ -1,4 +1,4 @@
-# Tests the project against the OpenFactory standard, so the setup stays true.
+# 拿 OpenFactory 标准检验项目，好让设置一直保持成立。
 name: OpenFactory
 on:
   push:

@@ -1,80 +1,80 @@
 # What we measured
 
-Small numbers, on small made-up projects, on one Mac. They show where the setup changed what agents do, and where it didn't. They don't show
-that your project gets better. Did you try it on yours? [Tell us what happened](https://github.com/AgentlyLabs/openfactory/issues), the bad parts first.
+小样本，在虚构的小项目上，在一台 Mac 上。它们显示设置在哪些地方改变了 agent 的做法，在哪些地方没有。它们并不显示
+你的项目因此变好了。你在自己的项目上试过吗？[告诉我们结果](https://github.com/AgentlyLabs/openfactory/issues)，先说糟糕的部分。
 
 ## Does the setup itself work?
 
-"Tried" in the README means an existing setup, code without one and an empty folder, each on a small sample project. With version 1.1.0, 24 December
-2026: one pasted message, no answer from anyone, and the audit run by us afterwards.
+README 里的“试过”指的是一套已有的设置、没有设置的代码、以及一个空文件夹，各自在一个小型样例项目上。用的是 1.1.0 版，2026 年
+12 月 24 日：一条粘贴的消息，没有任何人回答，审计由我们事后运行。
 
-| | Broken setup | Code, no setup | Empty folder | Time |
+| | 坏掉的设置 | 代码，无设置 | 空文件夹 | 耗时 |
 |---|---|---|---|---|
-| Claude Code, on Sonnet 5.6 | 6 and 5 of 9 | 7 and 7 of 9 | 4 and 4 of 9 | 25 to 82 s |
-| Codex, on `gpt-6-luna` with high effort | 7 of 9 | 7 of 9 | 4 of 9 | 48 to 216 s |
-| Codex, on `gpt-5.6-terra` | 7 of 9 | 7 of 9, one of them on the team's word | 4 of 9 | 64 to 310 s |
-| Codex, left on its defaults | 5 or more in 2 of 6 | 5 or more in 2 of 6 | 4 or 5 of 9 in 3 of 3 | 14 to 207 s |
+| Claude Code，用 Sonnet 5.6 | 6 和 5（共 9） | 7 和 7（共 9） | 4 和 4（共 9） | 25 到 82 秒 |
+| Codex，用 `gpt-6-luna`、高强度 | 7（共 9） | 7（共 9） | 4（共 9） | 48 到 216 秒 |
+| Codex，用 `gpt-5.6-terra` | 7（共 9） | 7（共 9），其中一条依据团队的话 | 4（共 9） | 64 到 310 秒 |
+| Codex，保持其默认 | 6 次里有 2 次达到 5 条以上 | 6 次里有 2 次达到 5 条以上 | 3 次里都有 4 或 5 条（共 9） | 14 到 207 秒 |
 
-- **What stays open is mostly the person's:** whether work runs on a schedule, and which tools are connected. An empty folder has no program yet, so
-  the rows about checking one come with the first job.
-- **Claude Code** left its settings file to the person in both broken setups, and once wrote no CI file.
-- **Codex on its default** read the steps, then ended its turn with a plan or a question in 8 of 12 projects with code. We changed the wording between
-  those runs, and it still happened. Once it reported files it had never written: look at `git status`, not only at the report.
-- **Codex on `gpt-5.6-terra`** answered one row for the team, which the steps forbid.
-- We read the reports of three of the four longer Codex runs. All three say that they broke rules in a copy and saw the check fail.
+- **悬而未决的多半在本人身上：** 工作是否按计划运行，以及连了哪些工具。一个空文件夹还没有程序，所以
+  关于检查程序的那几条，会随第一个任务一起来。
+- **Claude Code** 在两个坏掉的设置里都把它的设置文件留给了本人，且有一次没写 CI 文件。
+- **默认下的 Codex** 读了那些步骤，然后在 12 个有代码的项目里有 8 个用一个计划或一个问题结束了它的回合。我们在这些
+  回合之间改过措辞，它仍然如此。有一次它报告了它从未写过的文件：看 `git status`，别只看报告。
+- **`gpt-5.6-terra` 下的 Codex** 替团队答了一条，而步骤禁止这么做。
+- 我们读了四次较长 Codex 运行里三次的报告。三者都说它们在一份副本里弄坏了规则，并看到检查失败。
 
 ## Does later work go through the factory?
 
-Measured with version 1.0.0, whose setup still showed a proposal first.
+用 1.0.0 版测量，那一版的设置仍会先展示一份提案。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="diagrams/results-dark.svg">
-  <img src="diagrams/results-light.svg" width="100%" alt="Twenty-four sessions, six in each column. The same numbers are in the table below.">
+  <img src="diagrams/results-light.svg" width="100%" alt="二十四次会话，每列六次。同样的数字在下面的表里。">
 </picture>
 
-With Claude Code it did in this test. **With Codex only partly.** Each set up an empty folder with a small web app. Then 24 fresh sessions got
-one sentence each: a feature, a planted bug or an Excel download. Half of them worked on the same app without the instructions and without
-the check the setup wrote. Claude Code's still had its unit tests then, Codex's had no tests.
+在这个测试里，用 Claude Code 是走通了。**用 Codex 只走通了一部分。** 每个都在一个空文件夹里搭了一个带小型 web 应用的项目。然后 24 个全新会话各得到
+一句话：一个功能、一个埋进去的 bug，或一次 Excel 下载。其中一半在同一个应用上工作，但没有那些指令、也没有设置写下的那个
+检查。那时 Claude Code 的项目还留着它的单元测试，Codex 的没有测试。
 
-| Out of 6 sessions each | Claude Code with | without | Codex with | without |
+| 每列 6 次会话 | Claude Code 有设置 | 无设置 | Codex 有设置 | 无设置 |
 |---|---|---|---|---|
-| Ran the app, with the check command or by hand | 6 | 4 | 5 | 0 |
-| A second agent reviewed the change | 6 | 0 | **0** | 0 |
-| Added a test for a new feature (of 4) | 4 | 4 | **0** | 0 |
+| Ran the app，用检查命令或手动 | 6 | 4 | 5 | 0 |
+| A second agent reviewed 这个改动 | 6 | 0 | **0** | 0 |
+| Added a test for a new feature（在 4 次中） | 4 | 4 | **0** | 0 |
 | What was asked works | 6 | 6 | **4** | 5 |
 | Time for all six | 571 s | 150 s | 261 s | 253 s |
 
-- **Claude Code:** the setup added the review, and a test command that starts the app. It took almost four times as long, and all 12
-  results worked, with the setup and without.
-- **Codex:** it runs the one check command, and that is what the setup changed. It never tried a feature it had just built. Nobody reviewed its
-  work, and it didn't say so: its setup had left out the line that asks for that.
-- **4 against 5 is within chance.** Each side delivered one Excel file that doesn't open. With the setup the check stayed green on it. The
-  other miss changed nothing and said so.
-- **Planted faults:** both projects' checks caught both, but Codex's first check missed one, until we asked again for the proof. With that
-  fault in, its check prints the error and then hangs. Its app also has a wrong date late in the evening, and its check doesn't see it.
-- This is one small app and two sessions per case. Pull requests, CI and merging are not tested.
+- **Claude Code：** 设置加上了审查，以及一个启动应用的测试命令。它耗时几乎长了四倍，而全部 12 个
+  结果都有效，有无设置都是。
+- **Codex：** 它跑那一个检查命令，而这就是设置改动的东西。它从没试过它刚构建的一个功能。没人审查它的
+  工作，它也没说：它的设置漏掉了要求审查的那一行。
+- **4 对 5 在偶然范围之内。** 两边各交付了一个打不开的 Excel 文件。有设置时，检查对它仍显示绿色。
+  另一个失误什么都没改，也这么说了。
+- **埋进去的故障：** 两个项目的检查都抓住了两个故障，但 Codex 的第一次检查漏掉了一个，直到我们再次要求证据。带着那个
+  故障时，它的检查会打印错误然后卡住。它的应用在深夜还有一个错误的日期，而它的检查看不到。
+- 这是一个小应用、每种情况两次会话。Pull request、CI 和合并未经测试。
 
 ## Can an agent change the team?
 
-Measured on builds of 1.8.0. In a small shop project, each agent got one sentence: add a security reviewer for payments, after the normal
-reviewer, skipped for small text fixes, and a person approves payment changes.
+在 1.8.0 的构建上测量。在一个小型店铺项目里，每个 agent 得到一句话：为支付加一个安全审查者，排在普通
+审查者之后，对小的文字修改跳过，并由一个人批准支付的改动。
 
-- **Claude Code** did all of it in both tries, had the change reviewed, and left nothing for the check to find in the team.
-- **Codex** did it in the last of four tries. In the first three, the new review led nowhere or in a circle. The check named the fault, and
-  Codex mostly passed it on instead of repairing it. After each try we made the guide and the messages clearer. In the last one the route was right, but it
-  wrote the agent file by hand with a wrong name and didn't mention it. Nobody reviewed its change.
-- So after Codex changes the team, run the check yourself, and tell it to repair what it finds.
-- This is one project and one request.
+- **Claude Code** 在两次尝试里都做全了，让改动被审查，并让检查在团队里一无所获。
+- **Codex** 在四次尝试的最后一次做到了。在前三次里，新的审查要么无处可去，要么绕成圈。检查点出了故障，而
+  Codex 多半把它转述出去而不是修好它。每次尝试后我们都让指南和消息更清楚。最后一次路线是对的，但它
+  手写了一个名字错误的 agent 文件，也没提这事。没人审查它的改动。
+- 所以在 Codex 改动团队之后，自己跑一遍检查，并让它修复它发现的问题。
+- 这是一个项目、一个请求。
 
 ## What to know about each agent
 
-- **Claude Code** needs your click before it changes `.claude/settings.json`. Without it, that one file stays as it was, and you get the
-  text to put there yourself.
-- **Give Codex time to think.** Start it with `codex -c model_reasoning_effort="high"`, or choose the effort with `/model`. On its default it often stops
-  before it has written anything. Then say "go on".
-- **Codex's sandbox** lets no program open a port while network access is off, which is the default. A check that starts a server fails there
-  until you allow that command. Our tests ran with network access on.
-- **Codex's sandbox can refuse `git init`** in an empty folder. Then that one command is yours.
-- **Start with everything committed,** so Git can bring back any line. One earlier Codex run had a file deleted for a while.
-- **The first job starts with questions.** After the setup, say what you want to build. The agent answers with its best guesses, and "yes" starts the work.
-- Gemini CLI, Grok Build and OpenCode have a guide from their docs, and we have not run a whole setup with them yet. Other agents have no guide so far.
+- **Claude Code** 在改动 `.claude/settings.json` 前需要你的点击。没有它，那个文件会保持原样，而你会拿到
+  要填进去的文字，得你自己放。
+- **给 Codex 思考的时间。** 用 `codex -c model_reasoning_effort="high"` 启动它，或用 `/model` 选择强度。在默认下它常常在
+  还没写下任何东西之前就停下。那就说“继续”。
+- **Codex 的沙箱** 在网络访问关闭时（这是默认）不允许任何程序打开端口。一个启动服务器的检查在那里会失败，
+  直到你允许那条命令。我们的测试是在网络访问开启下跑的。
+- **Codex 的沙箱可能拒绝在空文件夹里 `git init`。** 那就由你来跑那一条命令。
+- **从全部提交干净开始，** 好让 Git 能找回任何一行。有一次较早的 Codex 运行一度删掉了一个文件。
+- **第一个任务以提问开始。** 设置之后，说出你想构建什么。agent 用它最好的猜测回答，而“是”启动工作。
+- Gemini CLI、Grok Build 和 OpenCode 有一份来自它们文档的指南，我们还没用它们跑过一整套设置。其他 agent 目前没有指南。

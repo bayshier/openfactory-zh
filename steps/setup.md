@@ -1,131 +1,86 @@
 # Set up a project
 
-For the coding agent doing the setup. The goal: this project meets [the standard](../STANDARD.md), so an agent can **find**
-work in it, **build** it, **check** it and **ship** it. If the person asked only for an audit, do steps 1 and 2,
-report the verdicts, and change nothing.
+写给负责做设置的编码 agent。目标：让本项目达到[标准](../STANDARD.md)，好让 agent 能在其中**找到**任务、**构建**它、**检查**它并**发布**它。如果对方只要一次审计，那就只做第 1 和第 2 步，汇报各项判定，什么都不改。
 
-`openfactory` below means `npx --yes github:AgentlyLabs/openfactory#v1.33.0`. `openfactory guide <name>` prints any other file named here.
+下文的 `openfactory` 指 `npx --yes github:AgentlyLabs/openfactory#v1.33.0`。`openfactory guide <name>` 会打印这里提到的任何其他文件。
 
-**The building blocks come first, and the command puts them in place:** `openfactory setup` makes `AGENTS.md`, the file that points Claude Code to
-it, `factory/` with a page for each role and each workflow (`openfactory guide factory` explains them), a file for each role in `.claude/agents/`,
-`.gitignore` and a CI job that runs the tests. A project with instructions of its own keeps them, and gets the last two where none is, and the
-roles where it has none: there your part is to repair and to add what is missing, and to make `factory/roles/` agree with its own rules and
-point to it from its guide in one line. Did you come here through `openfactory guide`? Then run `openfactory
-setup` now, or `openfactory setup --plan` when the person asked to see a plan first. **Your part is to make them fit this project:** fill
-every line in angle brackets in `AGENTS.md`, build the check, and prove it.
+**先有构件，命令会把它们就位：** `openfactory setup` 会生成 `AGENTS.md`、指向它的 Claude Code 文件、`factory/`（每个角色、每个工作流各一页，`openfactory guide factory` 解释它们）、`.claude/agents/` 里每个角色一个文件、`.gitignore`，以及一个跑测试的 CI 任务。已有自己说明的项目会保留它们，缺后两项的补上后两项、没有角色的补上角色：这时你的任务是修补并补上缺的东西，让 `factory/roles/` 与它自己的规则一致，并在它的指南里用一行指向它。你是通过 `openfactory guide` 来到这里的？那就现在运行 `openfactory setup`；如果对方要求先看一份计划，就用 `openfactory setup --plan`。**你的任务是让它们贴合本项目：** 把 `AGENTS.md` 里每一行尖括号都填上，构建检查，并证明它。
 
-**Ask nothing.** The message that brought you here is the go for the whole setup. The person sees one message from you, at the end. What
-they want to build is a talk for afterwards, with you or whichever agent leads the work. Only when they asked to see a plan first: show
-the files you would add or change, and wait.
+**什么都别问。** 把你带到这里的那条消息，就是对整个设置的放行。对方只会看到你最后的一条消息。他们想构建什么，是之后的事，由你或任何负责这项工作的 agent 来谈。只有当他们要求先看一份计划时：展示你会新增或修改的文件，然后等。
 
-## Done means
+## 完成意味着
 
-- Every row that this project can meet today **passes** in the last audit. Any other has the reason and the next step in your report.
-- **One command checks the project,** and it uses the real program, not only its parts. You saw it pass. Then you broke the **program** in
-  a temporary copy, once for each rule the check holds, and each time the test for that rule failed. No program yet? Then the
-  first job brings this.
+- 本项目今天就能满足的每一条，在最后一次审计里都**通过**。其余每一条，在你的报告里都写明原因和下一步。
+- **一条命令检查整个项目，** 而且它用的是真正的程序，不只是它的零件。你亲眼看到它通过。然后你在一份临时副本里把**程序**弄坏，检查所守的每条规则各弄坏一次，每次那条规则的测试都失败。还没有程序？那第一个任务会带来这个。
 
-**Your first message to the person is the finished report.** Nobody is there to answer in between, and in many agents a message without a
-next command ends the turn: "I haven't made changes yet" leaves them with nothing. Steps still to do? Do the next one.
+**你给对方的第一条消息就是完成的报告。** 中间没有人能回答，而在很多 agent 里，一条不带下一条命令的消息会结束这一轮："我还没做改动"只会让他们两手空空。还有没做的步骤？那就做下一个。
 
-**One blocked step stops only itself.** Call a step blocked only after you tried it and read the error: a typing mistake is
-yours to fix, and "this may not be allowed" is not a refusal. When it really is refused, don't look for a way around it and don't
-put the file somewhere else. List it as waiting, with the exact text or command for the person, and finish all the other steps.
-That goes for a check too: if one can't run here, say "not checked" and still write the files.
+**一个被卡住的步骤只卡住它自己。** 只有在你试过并读过报错之后，才把某步称为被卡住：打错字是你该修的，而"这也许不被允许"并不是拒绝。当它确实被拒绝时，别去找绕过去的路，也别把文件放到别处。把它列为在等，附上给对方看的原文或命令，然后把其余所有步骤做完。检查也一样：某个检查在这里跑不了，就说 "not checked"，文件照样写。
 
-## Rules
+## 规则
 
-- **What you don't know, you don't ask and don't make up.** Take it from the code, the docs and the history, and mark what you
-  concluded as *(guess)*. What nothing shows stays open, under "Waiting on you" in your report.
-- **Every claim has evidence:** a file and line, or a command you ran and what it printed. If you couldn't check something,
-  say "not checked". Never guess a command, a path or a number.
-- **Everything can be undone.** Commit nothing, so `git diff` shows all you did. A file that `git status` shows as changed or new before you
-  start isn't safe that way: before you touch it, copy it to a folder under `$TMPDIR` or `/tmp`, and name the copy in your report. All other
-  files need no copy.
-- **Keep what works.** A setup that differs from this one is not a gap. Never delete or replace a file: add to it, and take
-  out only the lines that are broken. A rule that still works stays, like a command the person already allowed. The audit fails when
-  one is gone: put back what you took out yourself, report one that was gone before you came, and never commit to make that pass.
-- **Set up the project, not the product.** Never change the app's code or its tests. The check may need new files of its own.
-  List the bugs you come across.
-- **These wait for the person's own yes,** so do none of them and list each with its exact step: an account or a repo online,
-  schedules, connected tools, settings in their home folder, a rule that lets more run without a click, anything that costs money.
-- **Never print a secret** or put one in a file.
-- **Fit the size.** A small project may need two files. Every file you add is one more to keep true.
+- **不知道的，既不问也不编。** 从代码、文档和历史里取，把你推断出的标为 *(guess)*。什么都无从显示的就留着不决，放在报告里的 "Waiting on you" 之下。
+- **每个论断都要有证据：** 一个文件和行号，或你运行过的命令和它打印的内容。某样东西你没法检查，就说 "not checked"。绝不要猜一个命令、路径或数字。
+- **一切都能撤销。** 什么都不提交，好让 `git diff` 显示你做的全部。你动手之前 `git status` 就显示为已改或新增的文件，没法这样保全：碰它之前，先把它复制到 `$TMPDIR` 或 `/tmp` 下的一个文件夹，并在报告里点名这份副本。其余文件都不需要复制。
+- **保留有效的。** 与本设置不同的设置，不是缺口。绝不删除或替换文件：往里加，只删掉那些坏掉的行。仍然有效的规则要留着，比如对方已经放行的一个命令。少了一条时审计会失败：把你亲手删掉的放回去，报告一条你来之前就已缺失的，绝不为让它通过而提交。
+- **设置项目，而不是产品。** 绝不改动应用的代码或它的测试。检查可能需要它自己的新文件。把你遇到的 bug 列出来。
+- **这些要等对方亲自同意，** 所以一件都别做，并把每一件连同它的确切步骤列出：一个账号或线上仓库、定时任务、连接的工具、他们主目录里的设置、一条让更多东西无需点击就能运行的规则、任何要花钱的东西。
+- **绝不打印任何密钥，** 也不把它写进文件。
+- **贴合规模。** 一个小项目也许只要两个文件。你每加一个文件，就多一个要维持属实的。
 
 ## 1. Audit
 
-Run `openfactory` in the project's top folder. The setup command said where it kept the result from before, for step 4.
+在项目根目录运行 `openfactory`。setup 命令说过它把之前的结果存在哪里，供第 4 步用。
 
-It reads the repo and runs none of its code. Without Node 18 or newer, test each row of the standard by reading.
+它读取仓库，不运行其中任何代码。没有 Node 18 或更新版本时，靠阅读逐条检验标准的每一行。
 
-`facts.start` says which of three starting points it found:
+`facts.start` 说明它找到了三种起点中的哪一种：
 
-| Found | What it means | What you do |
+| 找到 | 含义 | 你要做的 |
 |---|---|---|
-| `setup` | A setup exists | All the steps below. Fix what is broken before adding anything. |
-| `code` | Code, but no agent setup | The same steps, for a whole first setup, sized to the project. |
-| `empty` | An empty folder | Read `openfactory guide new` instead of the steps below. |
+| `setup` | 已有设置 | 下面所有步骤。先修好坏的，再添加任何东西。 |
+| `code` | 有代码，但没有 agent 设置 | 同样的步骤，做一次完整的首次设置，规模贴合项目。 |
+| `empty` | 一个空文件夹 | 改读 `openfactory guide new`，而不是下面的步骤。 |
 
-The script finds facts. You judge them:
+脚本找出事实。你来判断它们：
 
-1. **Confirm each ✗, + and ! yourself.** Look in hidden folders like `.claude/` too: many search tools skip them. Drop what is
-   wrong here, and say so. Look at the evidence of the rows that pass too: a matching word is not always the real thing.
-2. **Prove the check works, in a temporary copy of the project.** Leave `.env` files and other credentials out of the copy. Before you run
-   anything, read what the tests and the program connect to and where they save: a home folder, a database or a server is still the real
-   one, also from a copy. Then run the project's own tests, start the project the way its docs say, and use one main flow. Installing the project's own packages in the copy is fine. What needs
-   a paid service or real data, you don't run: write "not checked". Stop what you started. **If no single command starts the program and uses it, the verdict for
-   `self-check` is Fix,** even though the audit passes that row: it can't see this.
-3. **Read the instructions** for what a script can't see: rules that contradict each other, recipes that spell out steps an
-   agent can work out, a rule the code clearly doesn't follow.
-4. **Settle the `?` rows from what is there.** One that names a file is yours to read. Which tools are connected and which schedules run
-   may stand in the docs or the history. Nothing says? Then the row stays open, and the person answers it in their own time: put
-   the exact lines for `.openfactory.json` in your report (`openfactory guide standard` shows how). Never answer for them.
+1. **每个 ✗、+ 和 ! 都自己核实。** 也要看 `.claude/` 这样的隐藏文件夹：很多搜索工具会跳过它们。这里错的就去掉，并说明。也看看通过那些行的证据：一个词对得上，未必就是真东西。
+2. **在一份项目临时副本里证明检查有效。** 把 `.env` 文件和其他凭据留在副本之外。运行任何东西之前，先读测试和程序会连到哪里、会存到哪里：主目录、数据库或服务器，即便从副本里连，也还是真的那个。然后运行项目自己的测试，按它文档说的方法启动项目，走一遍主流程。在副本里安装项目自己的包是可以的。需要付费服务或真实数据的，你不运行：写上 "not checked"。把你启动的东西停掉。**如果没有任何一条命令能启动并使用程序，那么 `self-check` 的判定是 Fix，** 即便审计把那一行判为通过：它看不到这一点。
+3. **阅读说明**，看脚本看不到的东西：彼此矛盾的规则、把 agent 本可自行推明的步骤一步步写死的配方、代码明显没遵守的一条规则。
+4. **就现场已有的东西敲定那些 `?` 行。** 点名了某个文件的那一行，归你读。连了哪些工具、跑了哪些定时任务，也许就写在文档或历史里。什么都没说？那这一行就留着不决，由对方按自己的时间来答：把 `.openfactory.json` 的确切几行放进你的报告（`openfactory guide standard` 演示怎么写）。绝不要替他们回答。
 
 ## 2. Decide
 
-Give each of the nine rows a verdict, for yourself: **Keep**, **Fix** (there, but broken or out of date), **Add** (missing, and worth it
-here) or **Leave** (not worth it here, with the reason). Then name the files you will add or change, and the rules the check will hold:
-the three to five that would hurt most if they were wrong, from the docs or the code.
+为九行里的每一行给自己一个判定：**Keep**、**Fix**（在，但坏了或过时）、**Add**（缺失，且在此值得补）或 **Leave**（在此不值得，附原因）。然后点名你要新增或修改的文件，以及检查要守的规则：从文档或代码里挑出错了最疼的那三到五条。
 
 ## 3. Build
 
-A working check comes first, because everything after it depends on it. Then true instructions, then the rest.
+先有一个能用的检查，因为其后的一切都依赖它。然后是属实的说明，再是其余。
 
-Read `openfactory guide build`, only for the rows you are changing, and the guide for the agent they use: `claude-code`,
-`codex`, `grok-build`, `gemini-cli` or `opencode`. Add an agent's own files only for agents this project uses. If the
-project's agent has no guide, use its current docs, and say so.
+读 `openfactory guide build`，只读你要改的那些行，以及它们所用 agent 的指南：`claude-code`、`codex`、`grok-build`、`gemini-cli` 或 `opencode`。只为本项目用到的 agent 添加该 agent 自己的文件。如果项目的 agent 没有指南，就用它当前的文档，并说明这一点。
 
-**The message asks for roles, steps or rules of their own?** Then build those too: `openfactory guide factory` says how each is written. An
-AI is chosen when a role is started, so write who runs what in the guide file, and put the start commands in your report. For commands to
-refuse, write the rule's page and run `openfactory rules --write`. Its own output says where a rule holds and what the person has to allow:
-pass that on.
+**消息要求他们自己的角色、步骤或规则？** 那也把这些建起来：`openfactory guide factory` 说明每一条怎么写。启动一个角色时才选定一个 AI，所以把谁跑什么写进指南文件，并把启动命令放进你的报告。对于要拒绝的命令，写出那条规则的页面并运行 `openfactory rules --write`。它自己的输出会说明一条规则在哪里生效、对方必须放行什么：把这些转达过去。
 
 ## 4. Prove it
 
-1. Run the project's check command from start to finish. Then break its rules in a temporary copy of the project:
-   - Install and build again in the copy, since a copied environment or build can still run the original's code. See the check pass there
-     first. Give the copy's full path in every command that changes something, so a slip can't reach the project.
-   - One rule at a time, change the line of the **program** that holds it, so that the program still runs but gets the rule wrong, like `<`
-     to `<=`. Run the check, see the test for that rule fail, and put the line back. A changed test proves nothing, and neither does a
-     crash, a missing package or a refused port.
-   - The check still passes? Then no test holds that rule, or a second line holds it too. Break that line as well, or add a test to your
-     own file. The project's existing tests stay as they are.
-   - The program already breaks a rule before you touch it? Change neither: keep that
-     test out of the command, list the bug under "Waiting on you", and make it the first job.
-   - The command takes more than a few minutes? Run only the part that holds the rule, and say so.
+1. 从头到尾运行项目的检查命令。然后在一份项目临时副本里破坏它的规则：
+   - 在副本里重新安装、重新构建，因为复制来的环境或构建仍可能跑原项目的代码。先在那里看到检查通过。每一条会改动东西的命令都给出副本的完整路径，好让一次手滑够不到项目。
+   - 一次一条规则，改动**程序**里守住它的那一行，让程序仍能运行、却把规则弄错，比如把 `<` 改成 `<=`。运行检查，看到那条规则的测试失败，再把那一行放回去。改动过的测试证明不了任何东西，崩溃、缺包或端口被拒也一样。
+   - 检查还是通过？那说明没有测试守住那条规则，或者第二行也守着它。把那行也弄坏，或在你自己的文件里加一个测试。项目已有的测试保持原样。
+   - 你还没碰，程序就已破坏了一条规则？两边都别改：把那个测试排除在命令之外，把这个 bug 列在 "Waiting on you" 之下，并把它作为第一个任务。
+   - 命令要跑几分钟以上？只跑守住那条规则的那部分，并说明。
 
-2. Run the audit against the first result:
+2. 针对第一次结果运行审计：
 
    ```bash
    openfactory --compare <the file the setup command named>
    ```
 
-   No saved result? Then run it without `--compare`. That never holds up the rest.
+   没有存下的结果？那就去掉 `--compare` 运行它。这绝不会拖住其余部分。
 
 ## 5. Report
 
-Look at the files (`git status`) first, so you report what is really there. Then one message. Start with one sentence on what held this
-project back most, and what is different now. Then this, every line filled in. Write "not checked" and why where that is the truth:
+先看文件（`git status`），好让你汇报真正存在的东西。然后一条消息。开头用一句话说清最拖累本项目的是什么、现在有何不同。然后是下面这些，每一行都填好。凡是实情如此的地方，就写 "not checked" 和原因：
 
    ```
    Before and after: <both scores from the audit>
@@ -141,9 +96,6 @@ project back most, and what is different now. Then this, every line filled in. W
    A first job, if you want one: <one sentence>
    ```
 
-   That first job gives the result wanted, not the steps, with a number in it where one fits, and is bigger than they would
-   normally ask for. If you found a bug worth fixing, make it that.
+   那个第一个任务给的是想要的结果，不是步骤，凡有数字可放的地方放一个数字，且比他们平时会要的更大。如果你发现一个值得修的 bug，就把它作为那个任务。
 
-End with: **"Tell me what you want to build or fix next. From then on, `openfactory lead` opens a chat with the one who leads."** Say too that the new files have to be committed before that, and write
-the command out, as above, where `openfactory` isn't installed. Don't start on the first job yourself: it changes their program, and that is
-theirs to begin.
+以这句结尾：**"告诉我接下来你想构建或修什么。从那时起，`openfactory lead` 会打开一个与负责人的对话。"** 还要说明：在那之前新文件必须先提交，并在 `openfactory` 没装的地方像上面那样把命令写全。别自己动手开始第一个任务：它会改动他们的程序，而那该由他们来开始。

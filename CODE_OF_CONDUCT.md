@@ -1,8 +1,8 @@
 # Code of conduct
 
-Be kind, and talk about the work, not the person. Everyone is welcome, whatever their experience, background or tools.
+与人为善，只谈工作，不谈个人。无论经验、背景还是所用工具，欢迎每一个人。
 
-Not here: insults, harassment, sexual or hateful remarks, someone's private details, and spam, by a person or by their agent.
+这里不容许：侮辱、骚扰、性或仇恨言论、他人的隐私信息，以及垃圾信息——无论出自本人还是他们的 agent。
 
-**Something happened?** Write to support@agently.dev. A maintainer reads it, keeps it private and may
-hide a comment, close a thread or block an account. If it is about a maintainer, the other one handles it.
+**出了问题？** 写信到 support@agently.dev。维护者会阅读、保密，并可能
+隐藏某条评论、关闭某个讨论串或封禁某个账号。如果事情牵涉某位维护者，则由另一位来处理。

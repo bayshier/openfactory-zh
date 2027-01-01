@@ -1,18 +1,13 @@
 # Repair a setup
 
-For a coding agent in a project that has a setup already. The goal: what is there is true again. You add nothing new.
+写给一个已有设置的项目里的编码 agent。目标：让已有的东西重新属实。你不添加任何新东西。
 
-`openfactory` below means `npx --yes github:AgentlyLabs/openfactory#v1.33.0`. The rules in `openfactory guide setup` hold here too: ask nothing,
-keep what works, commit nothing, never touch the app's code or its tests.
+下文的 `openfactory` 指 `npx --yes github:AgentlyLabs/openfactory#v1.33.0`。`openfactory guide setup` 里的规则在这里同样成立：什么都别问，
+保留有效的，什么都不提交，绝不碰应用的代码或它的测试。
 
-1. Run `openfactory --json` and save it outside the project.
-2. Take each ✗ and each !, confirm it yourself, and fix the cause: a command that was renamed gets its new name, a pointer to a file that is gone
-   goes, a hook gets the right path. Check in the history what changed (`git log -p -- <file>`) before you decide which side is right.
-3. In a temporary copy of the project, without its `.env` files, run the tests, builds, linters and local starts the instructions name. One that
-   fails is broken too, even when the audit passes it. **Never run one that reaches out of the copy or deletes:** a deploy, a push, a publish, a
-   database reset or migration, anything that sends. Check only that it exists, and list it under "Not checked".
-4. Read the instructions against what changed since they were last touched (`git log --since`), and correct what is no longer true.
-5. Does the project have `factory/`? A finding there means two pages, or a page and an agent's own file, say different things. Look which one the
-   team follows (`git log`), and correct the other. Never add or take out a role to make a finding go: who is on the team is theirs to decide.
-6. Run `openfactory --compare <the file from step 1>`, and report with step 5 of `openfactory guide setup`. List what is **missing** as
-   well, in one line each: `openfactory setup` adds it.
+1. 运行 `openfactory --json`，把它存到项目之外。
+2. 拿起每个 ✗ 和每个 !，自己核实，并修好原因：一个被改名的命令换上它的新名字，一个指向已消失文件的指向去掉，一个钩子拿到正确的路径。在你判定哪一边对之前，先在历史里查什么变了（`git log -p -- <file>`）。
+3. 在一份项目的临时副本里，不带它的 `.env` 文件，运行说明点名的测试、构建、linter 和本地启动。一个失败的也是坏的，即便审计把它判为通过。**绝不运行任何一个会伸出副本之外或会删除的：** 一次部署、一次 push、一次发布、一次数据库重置或迁移、任何会发送东西的。只检查它存在，并把它列在 "Not checked" 之下。
+4. 把说明对照自上次改动以来的变化来读（`git log --since`），并更正不再属实的部分。
+5. 项目有 `factory/` 吗？那里的一个发现意味着两页，或一页和某个 agent 自己的文件，说法不一。看看团队遵循哪一个（`git log`），并更正另一个。绝不为让一个发现消失而添加或去掉一个角色：团队上有谁，归他们决定。
+6. 运行 `openfactory --compare <the file from step 1>`，并用 `openfactory guide setup` 的第 5 步汇报。也把**缺失**的东西列出来，每条一行：`openfactory setup` 会加上它。

@@ -1,43 +1,43 @@
 # Codex
 
-How Codex does what [the standard](../STANDARD.md) asks. Checked against https://learn.chatgpt.com/docs on 2026-12-24.
+Codex 如何做到 [标准](../STANDARD.md) 所要求的事。Checked against https://learn.chatgpt.com/docs on 2026-12-24.
 
-| The standard asks for | In Codex |
+| 标准要求什么 | 在 Codex 里 |
 |---|---|
-| Instructions | `AGENTS.md`, from the top folder down to the one it works in. It stops adding files at 32 KiB in total, without telling anyone. |
-| Rules for one part of the code | An `AGENTS.md` in that folder |
-| Repeatable jobs | `.agents/skills/<name>/SKILL.md`, with `name` and `description`. The command line shows the model only the name, so the name must say the job. |
-| Safe actions run, risky ones stop | A sandbox and an approval policy, in `.codex/config.toml`. Rules for single commands go in `.codex/rules/*.rules`, as `allow`, `prompt` or `forbidden`. |
-| The team's tools | `[mcp_servers.<name>]` in `.codex/config.toml` |
-| Roles kept apart | `factory/roles/` through `AGENTS.md`, or `.codex/agents/<role>.toml` with `name`, `description` and `developer_instructions`. Such a file can't narrow the sandbox: "edits nothing" is a rule there, not a block. |
-| A second agent reviews | `@codex review` on a pull request, or automatic reviews from https://chatgpt.com/settings/code-review. It follows a `## Code Review Rules` section in `AGENTS.md`. |
-| Upkeep on a schedule | Scheduled tasks in ChatGPT on the web or the desktop app. The command line can't make them. They don't show in the repo. |
-| Work with the laptop closed | Codex in the cloud, from a connected GitHub repo |
+| 指令 | `AGENTS.md`，从顶层文件夹一路到它工作所在的那个文件夹。累计到 32 KiB 它就停止再加文件，而且不告诉任何人。 |
+| 针对某一部分代码的规则 | 那个文件夹里的一个 `AGENTS.md` |
+| 可重复的活 | `.agents/skills/<name>/SKILL.md`，带 `name` 和 `description`。命令行只把名字展示给模型，所以名字必须说清这件活。 |
+| 安全的动作直接跑，危险的停下 | 一个 sandbox 和一条审批策略，在 `.codex/config.toml` 里。针对单条命令的规则放在 `.codex/rules/*.rules`，写成 `allow`、`prompt` 或 `forbidden`。 |
+| 团队的工具 | `.codex/config.toml` 里的 `[mcp_servers.<name>]` |
+| 角色分开 | 通过 `AGENTS.md` 用 `factory/roles/`，或者 `.codex/agents/<role>.toml`，带 `name`、`description` 和 `developer_instructions`。这样的文件收窄不了 sandbox："edits nothing" 在那里是一条规则，不是一道拦截。 |
+| 由第二个 agent 审查 | 在 pull request 上用 `@codex review`，或者从 https://chatgpt.com/settings/code-review 来的自动审查。它会遵循 `AGENTS.md` 里一个 `## Code Review Rules` 小节。 |
+| 按计划做维护 | ChatGPT 网页版或桌面应用里的定时任务。命令行造不出它们。它们不会出现在仓库里。 |
+| 合上电脑也能干活 | 云端 Codex，从一个已连接的 GitHub 仓库来 |
 
-**Good to know**
-- `.codex/` in a project counts only after the person has marked the project as trusted, and each new or changed hook needs
-  their review before it runs.
-- Its sandbox can refuse `git init` (seen on 2026-12-24). Then the person runs that one command, and everything else goes on.
-- Its sandbox lets no program open a port while network access is off, which is the default (seen on 2026-12-24: `listen EPERM`). A check that
-  starts a server fails there, and that says nothing about the project. Put it under "Waiting on you": they can let that one command run outside the sandbox.
-  Never make the check skip that part, and never switch network access on without their yes.
+**值得知道**
+- 项目里的 `.codex/` 只有在本人把该项目标为受信任之后才算数，而每个新增或改动的 hook
+  在运行前都需要他们过目。
+- 它的 sandbox 可能拒绝 `git init`（2026-12-24 见到）。那就由本人来跑那一条命令，其余一切照常继续。
+- 网络访问关着时（那是默认），它的 sandbox 不让任何程序打开端口（2026-12-24 见到：`listen EPERM`）。一个要启动
+  服务器的检查在那里会失败，而这说明不了项目的任何问题。把它放在 "Waiting on you" 下面：他们可以让那一条命令在 sandbox 之外运行。
+  绝不要让检查跳过那一部分，也绝没有他们的同意就打开网络访问。
 
-**Its hook for [the rules of a factory](../docs/factory.md#a-rule-that-holds-by-itself)**
-- Read on 2026-12-30, https://learn.chatgpt.com/docs/hooks: `PreToolUse` gets `Bash` or `apply_patch` as `tool_name`, and the command or the whole patch in `tool_input.command`. Exit code 2 refuses with what stands on the error output.
-  A hook of a project runs only once the person trusts the project and has allowed exactly this hook with `/hooks`. What a crash does is not said there for a hook on this computer.
-- On Windows we count a rule as not held before it happens: which shell runs the hook there is not said, ours needs one that fills in `$(git ...)`, and nobody could try it. The look at the files after a step stays.
-- Tried on 2026-12-30 with 0.178.0-alpha.5. The program was the real one, in a home folder of its own that trusted a throwaway project. A small local server gave the answers of the model, so no sign-in was used for this part, and `--dangerously-bypass-hook-trust` stood in
-  for the yes in `/hooks`. A command and a patch were refused, also from its `exec` tool, from `apply_patch` in the shell and in a linked worktree. A hook that crashed let the command through, and one nobody had allowed was passed over without a word.
-- Tried the same day with a real sign-in, the way `openfactory run` starts it (`--ignore-user-config`): the hooks of the project don't run there. The look at the files after the step found the refused edit.
-- Tried again that day: a script of the project had written the refused file, and the step failed, also in a project in a folder of a bigger repo. Codex took the file back when its session was told to put that right, and so did a new one that did the step again. One whose task said to run the script and end left the file, and that step failed too.
+**它的 hook 与 [factory 的规则](../docs/factory.md#a-rule-that-holds-by-itself)**
+- 2026-12-30 查阅，https://learn.chatgpt.com/docs/hooks：`PreToolUse` 会以 `tool_name` 拿到 `Bash` 或 `apply_patch`，命令或整个补丁在 `tool_input.command` 里。退出码 2 会拒绝，并带上错误输出上打印的内容。
+  项目的 hook 只有在本人信任该项目、并用 `/hooks` 恰好允许了这个 hook 之后才运行。对于这台电脑上的一个 hook，崩溃会怎样那里没有说。
+- 在 Windows 上，我们在一件事发生之前就把相应的规则算作没被守住：那里用哪个 shell 运行 hook 没有说明，我们的脚本需要一个能填入 `$(git ...)` 的 shell，而且没人能试。步骤结束后对文件的检查照旧。
+- 2026-12-30 用 0.178.0-alpha.5 试过。程序是真家伙，在一个它自己的 home 文件夹里，那个文件夹信任了一个一次性项目。一个小本地服务器给出模型的回答，所以这一部分没有用到登录，而 `--dangerously-bypass-hook-trust` 代替了
+  `/hooks` 里的那个"是"。一条命令和一个补丁被拒绝了，从它的 `exec` 工具、从 shell 里的 `apply_patch`、以及在一个链接的 worktree 里也都是。一个崩溃的 hook 让命令通过了，而一个没人允许过的 hook 被一声不响地跳过了。
+- 同一天用一次真登录、按 `openfactory run` 启动它的方式（`--ignore-user-config`）试过：那里的项目 hook 不运行。步骤结束后对文件的检查发现了那次被拒绝的编辑。
+- 那天又试了一次：项目里的一个脚本写了那个被拒绝的文件，于是这一步失败了，在一个位于更大仓库某个文件夹里的项目中也一样。当它的会话被告知去纠正时，Codex 把那个文件撤回了，一个重做这一步的新会话也如此。有一个任务说"跑脚本然后结束"的，把文件留下了，那一步也失败了。
 
-**Its chat as [the one who leads](../docs/run.md#talk-with-the-one-who-leads)**
-- Read on 2026-12-30, https://learn.chatgpt.com/docs/config-file/config-reference: `developer_instructions` adds words to a session, and `-c` sets it for one. A rule that asks before a command
-  only comes from a `.rules` file, so nothing of ours can add one for a chat. That is why the commands of the person are refused there.
-- Tried on 2026-12-30 with 0.167.0: `codex exec` follows words given this way. The chat itself was not tried.
+**它的对话作为 [负责人](../docs/run.md#talk-with-the-one-who-leads)**
+- 2026-12-30 查阅，https://learn.chatgpt.com/docs/config-file/config-reference：`developer_instructions` 会往一个会话里加话，而 `-c` 为单个会话设置它。一条在命令前先问的规则
+  只能来自一个 `.rules` 文件，所以我们这边没有任何东西能为一次对话加上这样一条。这就是为什么本人的命令在那里被拒绝。
+- 2026-12-30 用 0.167.0 试过：`codex exec` 会遵循这样给进去的话。对话本身没有试过。
 
-**Work by itself**
-- By itself in a chat (`shift tab`): `codex exec --approve-for-me`. It has the steps that leave the sandbox checked by a reviewer of its own, and codex refuses it together with `--sandbox`. Tried on 2026-12-31 with 0.167.0: both a new chat and one that goes on take the option. A whole answer with it was not tried. An older Codex may not know it.
+**自己干活**
+- 在对话里让它自己干活（`shift tab`）：`codex exec --approve-for-me`。它会让自己的一个审查者去检查那些要离开 sandbox 的步骤，而 codex 会把它和 `--sandbox` 一起拒绝。2026-12-31 用 0.167.0 试过：新建的对话和继续的对话都接受这个选项。带着它跑完整个回答没有试过。一个更旧的 Codex 可能不认识它。
 
 ## What the audit reads
 

@@ -1,40 +1,36 @@
 # Roadmap
 
-OpenFactory is the standard we build our own software by, and we maintain it in the open for everyone else. So it grows in the order
-we need it ourselves. From here on, a new part runs on [Agently](https://agently.dev)'s own code first and goes public once it has held
-there.
+OpenFactory 是我们构建自己软件所依据的标准，我们也公开维护它，供所有人使用。所以它按我们自己的需要顺序成长。此后，每个新部件都会先在 [Agently](https://agently.dev) 自己的代码上运行，在那里站得住脚之后才公开。
 
-Nothing below has a date. What is out is in the [changelog](CHANGELOG.md).
+下面各项都没有日期。已完成的内容见 [changelog](CHANGELOG.md)。
 
 | Part | The question it answers | Where it stands |
 |---|---|---|
-| **Set up** | Is this project ready for agents to find work in, build, check and ship? | Released: nine rows, the audit, the steps for three starting points |
-| **Maintain** | Is it still ready after this change? | Released: `openfactory check` in CI. Next: it runs on every change to our own setup |
-| **Make it yours** | Does it still hold what we expect of ourselves? | Released: your own roles, team, workflows and rules, and the check holds the project to them. Next: `run` follows a workflow by itself |
-| **Run** | Can any agent take a task, and another review it? | Released for Claude Code, Codex and agents you list. Next: our own daily work goes through it |
-| **Watch** | Is the work flowing, or is something stuck? | Released: your numbers against your limits. Next: how they change over weeks |
-| **Improve** | What costs us the most, and did the fix help? | Planned, after Watch |
-| **More factories** | Do the same pillars hold for other kinds of work? | Started: the software factory is a configuration now. Next: extensions, and rows a factory brings itself. After that a second factory |
+| **Set up** | 这个项目是否已准备好，让 agent 在其中找活、构建、检查并交付？ | 已发布：九条、审计，以及三种起点的步骤 |
+| **Maintain** | 经过这次改动后它还准备好了吗？ | 已发布：CI 里的 `openfactory check`。下一步：它会在我们自己的设置每次改动时运行 |
+| **Make it yours** | 它是否仍然达到我们对自己的要求？ | 已发布：你自己的角色、团队、工作流和规则，检查会让项目遵守它们。下一步：`run` 会自行跟随一条工作流 |
+| **Run** | 任何 agent 都能接一个任务，另一个来审查吗？ | 已发布，支持 Claude Code、Codex 和你列出的 agent。下一步：我们自己的日常工作也走它 |
+| **Watch** | 工作在顺畅流动，还是有什么卡住了？ | 已发布：把你的指标对照你的边界。下一步：它们随数周如何变化 |
+| **Improve** | 什么让我们代价最高，修复有没有奏效？ | 计划中，排在 Watch 之后 |
+| **More factories** | 同样的支柱对其他种类的工作也成立吗？ | 已开始：软件工厂现在只是一种配置。下一步：扩展，以及工厂自带的条目。之后再建第二座工厂 |
 
 ## Watch
-A setup can pass every row while the work stands still: jobs wait, a check gets slower each week, the same test fails again and again. So
-you write down a number and its limit, your own job measures it, and `openfactory watch` compares.
-[How](docs/good-to-know.md#watch-your-own-numbers). It runs none of your code, sends nothing and needs no account.
+一套设置可能每一条都通过，而工作却停滞不前：任务在排队，某项检查一周比一周慢，同一个测试反复失败。所以
+你先写下一个个指标及其边界，由你自己的任务去测量它，再由 `openfactory watch` 来比较。
+[做法](docs/good-to-know.md#watch-your-own-numbers)。它不运行你的任何代码，不发送任何东西，也不需要账号。
 
 ## Improve
-Planned, not built yet. Each week the biggest waste, in hours lost, will become one task with its number. Weeks later the same number
-will be read again, and if the fix didn't help, the report will say so.
+计划中，尚未构建。每周，最大的那项浪费——以损失的小时计——会变成一条带上其指标的任务。几周后再读同一个指标，如果修复没有奏效，报告会如实说明。
 
 ## More factories
-An AI factory is the same six building blocks, set up for one kind of work: roles, workflows, checks, limits, a standard and numbers.
-Software is the one we put our weight behind, because we work in it every day. Today the audit still
-looks for tests, Git and CI, so it judges software only. A second factory comes when it can prove its work is good without them.
+一座 AI 工厂就是同样六块构件，为一种工作而配置：角色、工作流、检查、边界、标准和指标。软件是我们全力投入的那一种，因为我们每天都在其中工作。如今审计仍然
+去找测试、Git 和 CI，所以它只评判软件。等到无需这些也能证明自己的工作做得好时，第二座工厂就会到来。
 
-Two things have to move out of the core first: where the work is counted (Git today), and which factory `setup` installs.
+有两件事必须先移出核心：工作在哪里被计数（目前是 Git），以及 `setup` 安装哪一座工厂。
 
 ## What it won't become
-- A coding agent, or tied to one agent or model.
-- A dashboard that needs an account.
-- A score to show off. A row that stops predicting trouble goes.
+- 一个编码 agent，或绑定某个 agent 或模型。
+- 一个需要账号的看板。
+- 一个用来炫耀的分数。某条若不再能预测问题，就会被去掉。
 
-Missing something? [Open an issue](https://github.com/AgentlyLabs/openfactory/issues/new/choose) with the problem you had, not the feature.
+缺了点什么？[开一个 issue](https://github.com/AgentlyLabs/openfactory/issues/new/choose)，说清你遇到的问题，而不是你想要的功能。

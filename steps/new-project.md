@@ -1,17 +1,11 @@
 # Start from an empty folder
 
-For the coding agent doing the setup, when the audit found an empty folder. The rules in `openfactory guide setup` hold here too: ask
-nothing, make nothing up. You set up how the work goes. The program comes with the first job, once the person says what they want.
-`openfactory` below means `npx --yes github:AgentlyLabs/openfactory#v1.33.0`.
+写给负责做设置的编码 agent，用于审计发现一个空文件夹时。`openfactory guide setup` 里的规则在这里同样成立：什么都别问，什么都别编。你设置的是工作怎么走。程序随第一个任务而来，一旦对方说了他们想要什么。下文的 `openfactory` 指 `npx --yes github:AgentlyLabs/openfactory#v1.33.0`。
 
-`openfactory new` has put the building blocks in place: `AGENTS.md` with how the work goes, the file that points Claude Code to it, `factory/`
-with a page for each role and each workflow, a file for each role in `.claude/agents/`, and `.gitignore`. It started Git too. Your part is short:
+`openfactory new` 已把构件就位：写明工作怎么走的 `AGENTS.md`、指向它的 Claude Code 文件、`factory/`（每个角色、每个工作流各一页）、`.claude/agents/` 里每个角色一个文件，以及 `.gitignore`。它还启动了 Git。你的任务很短：
 
-1. **Look that they are there** (`git status`). One is missing because the sandbox refused it? The command printed its text: write it yourself. Git
-   didn't start? The person runs `git init`. That stops nothing else.
-2. **Leave them as they are.** The part "First job" waits for the program, and "How we work" holds from the first change on.
-3. **Run the audit** (`openfactory`). The rows that need a program fail until the first job is done. That is right: leave them, and write no answer
-   and no empty file to make them pass.
-4. **Report in a few lines:** what is there now, how many rows pass, that the rest come with the program, that the agent merges by itself once the check is green and a
-   second agent finds nothing open, and anything that waits on them. Say that `openfactory lead` opens a chat with the one who leads, once the new files are committed. End with:
-   **"What do you want to build?"**
+1. **确认它们都在**（`git status`）。有一个因为沙箱拒绝而缺失？命令打印了它的文本：你自己写出来。Git 没启动？由对方运行 `git init`。这不会卡住其他任何东西。
+2. **让它们保持原样。** "First job" 那部分在等程序，而 "How we work" 从第一次改动起就生效。
+3. **运行审计**（`openfactory`）。那些需要程序的行，在第一个任务做完之前会失败。这是对的：留着它们，别为了通过而写任何回答或空文件。
+4. **用几行汇报：** 现在有什么、多少行通过、其余随程序而来、一旦检查变绿且一个第二个 agent 没发现未决之事，agent 就自行合并，以及任何在等他们的东西。说明一旦新文件提交，`openfactory lead` 会打开一个与负责人的对话。以这句结尾：
+   **"你想构建什么？"**

@@ -1,8 +1,8 @@
 # The nine rows, with examples
 
-For each row: why it is there, what a failing project looks like, and a small example that passes. The lines under **Fails** are what `openfactory` prints for that row.
-**The tests run these examples** ([test/docs.test.mjs](../test/docs.test.mjs)): with a `package.json`, one test file, a `CLAUDE.md` that holds `@AGENTS.md` and a git
-remote, the passing ones together make a project that meets the standard.
+每条都讲：它为什么在这里、一个失败的项目长什么样，以及一个能通过的小例子。**Fails** 下面的那些行，就是 `openfactory` 针对该条打印的内容。
+**测试会运行这些例子**（[test/docs.test.mjs](../test/docs.test.mjs)）：配上一个 `package.json`、一个测试文件、一个装着 `@AGENTS.md` 的 `CLAUDE.md`，
+以及一个 git 远程，那些通过的例子合起来，就构成一个符合标准的项目。
 
 | Find | Build | Check | Ship |
 |---|---|---|---|
@@ -17,15 +17,14 @@ remote, the passing ones together make a project that meets the standard.
 
 ## upkeep
 
-**Upkeep runs on a schedule and finds its own work.** Tests get flaky, docs go stale and dead code piles up while nobody looks. A job that wakes an agent
-finds the work itself.
+**Upkeep runs on a schedule and finds its own work.** 测试会变得不稳定，文档会过时，死代码在没人看的时候越积越多。一个唤醒 agent 的任务能自己把这些活找出来。
 
 **Fails**
 ```text
 ? No scheduled job in the repo starts an agent. Schedules in a person's account don't show here.
 ```
 
-**Passes:** a scheduled job in CI that starts an agent, or an answer that says where the schedule is. An empty "yes" doesn't do.
+**Passes:** CI 里一个按计划启动 agent 的任务，或一个说明计划在何处的作答。一个空的 “yes” 不算。
 
 ```json
 { "answers": { "upkeep": { "yes": "Weekly flaky test task, in the owner's scheduled tasks", "on": "2026-12-24" } } }
@@ -33,15 +32,14 @@ finds the work itself.
 
 ## tools
 
-**The agent sees what the team sees.** An agent that can read only the code guesses at what users ran into. With the errors and the data it can look.
+**The agent sees what the team sees.** 只能读代码的 agent，只能猜用户遇到了什么。有了错误和数据，它才看得清。
 
 **Fails**
 ```text
 ? No tool is connected in the repo. Ones connected in a person's account don't show here.
 ```
 
-**Passes:** a shared connection, with a variable where the key would be. A key it recognises in the file fails the row, one it only suspects gives a warning, and neither is
-printed.
+**Passes:** 一个共享的连接，密钥该在的地方放一个变量。文件里被它认出的密钥会让这条失败，只是被它怀疑的会给出一个警告，两者都不打印出来。
 
 ```json
 { "mcpServers": { "errors": { "type": "http", "url": "https://errors.example.com/mcp", "headers": { "Authorization": "Bearer ${ERRORS_TOKEN}" } } } }
@@ -53,8 +51,7 @@ printed.
 
 ## principles
 
-**Product, design and security principles are in the repo.** Code shows what was built, not for whom, or what must never happen. Without that an agent
-builds the likely thing.
+**Product, design and security principles are in the repo.** 代码显示建了什么，却不显示为谁而建、什么绝不能发生。没有这些，agent 只会建出那个“最可能”的东西。
 
 **Fails**
 ```text
@@ -75,8 +72,7 @@ Notes are the user's own data: never lose them, never send them anywhere.
 
 ## instructions
 
-**The instructions are true, and give goals.** An agent believes what it reads. One dead command costs it minutes in every session, and nobody sees it
-happen.
+**The instructions are true, and give goals.** agent 相信它读到的东西。一条失效的命令会在每次会话里耗掉它几分钟，而没人看得见这事发生。
 
 **Fails**
 ```text
@@ -85,7 +81,7 @@ happen.
 ! CLAUDE.md:4  Names src/storage.js, which isn't in the repo.
 ```
 
-**Passes:** one `AGENTS.md` that holds what the code can't show, in which every command is real.
+**Passes:** 一份 `AGENTS.md`，装着代码显示不出来的东西，且里面每条命令都是真的。
 
 ```markdown
 ## Commands
@@ -94,8 +90,7 @@ happen.
 
 ## safety
 
-**Safe actions run without a click, risky ones stop.** Who gets asked about everything soon says yes to everything. So let the safe things run, and name the
-few that must stop.
+**Safe actions run without a click, risky ones stop.** 什么都被问的人，很快就会对什么都说“是”。所以让安全的直接跑，只点名那几个必须停下的。
 
 **Fails**
 ```text
@@ -110,19 +105,18 @@ few that must stop.
 - Pushing, merging or publishing
 ```
 
-A setup file that was in the last commit and is gone now fails this row too, and so does a lost permission rule of Claude Code or Codex, until a person commits that.
+上次提交里还在、如今已消失的设置文件，也会让这条失败；Claude Code 或 Codex 一条丢失的权限规则同样如此，直到有人把它提交上去。
 
 ## fresh-copy
 
-**A fresh copy installs and passes.** "Works on my machine" also stops agents: they work in the cloud and in new checkouts, where nobody remembers the
-missing step.
+**A fresh copy installs and passes.** “在我机器上能跑”同样会拖住 agent：它们在云上、在新的检出里工作，那里没人记得那个缺失的步骤。
 
 **Fails**
 ```text
 + No CI, so nothing proves that a fresh copy works.
 ```
 
-**Passes:** git with a remote, a lockfile when there are Node packages, and CI that runs the tests.
+**Passes:** 带远程的 git、有 Node 包时的一个 lockfile，以及一个跑测试的 CI。
 
 ```yaml
 on: [push, pull_request]
@@ -141,8 +135,7 @@ jobs:
 
 ## self-check
 
-**The agent can test its own work from end to end.** This row carries the others. An agent that can start the real thing and use it finds its own mistakes; one
-that can't hands them to you.
+**The agent can test its own work from end to end.** 这条撑起其余各条。能启动真东西并使用它的 agent 能发现自己的错误；做不到的，就把错误交给你。
 
 **Fails**
 ```text
@@ -157,12 +150,12 @@ When it fails, fix the cause. Never skip or loosen a test.
 ```
 
 > [!NOTE]
-> **This is where the audit stops and the setup goes on.** A file can show that a check is named, not that it is any good. So the setup breaks each rule of the
-> program in a temporary copy and looks whether the check fails there.
+> **审计在这里止步，设置从这里继续。** 一个文件能显示某个检查被点名了，却显示不出它好不好。所以设置会在一份临时副本里把程序的每条规则都弄坏一次，
+> 看那个检查是否在那里失败。
 
 ## second-review
 
-**A second agent reviews every change.** The one that wrote it already believes in it. A fresh session with only the change in front of it doesn't.
+**A second agent reviews every change.** 写下它的那个已经相信它了。一个只把这个改动摆在面前的全新会话，不会相信。
 
 **Fails**
 ```text
@@ -181,8 +174,7 @@ When it fails, fix the cause. Never skip or loosen a test.
 
 ## merge
 
-**An agent follows a change to the end, and people's rules decide the merge.** A pull request with a red check is not done. The agent stays on it. Who
-may merge is not its decision, so it is written down.
+**An agent follows a change to the end, and people's rules decide the merge.** 一个带着红色检查的 pull request 还不算完成。agent 要盯到底。谁可以合并不由它决定，所以要写下来。
 
 **Fails**
 ```text
